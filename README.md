@@ -18,7 +18,7 @@ RevCode is an **Autodesk Revit 2025** add-in that lets you write, compile and ru
 - **Script gallery** — browse, load, run, and manage saved scripts from the Revit ribbon
 - Runtime C# compilation via **Roslyn** (Microsoft.CodeAnalysis)
 - Thread-safe execution through Revit's `ExternalEvent` mechanism
-- Lives under the **"Code & Automations"** ribbon tab
+- Lives under the **"ExyteArchi"** ribbon tab
 - No admin privileges required for installation
 
 ---

@@ -24,7 +24,7 @@ INSTALLATION
 3. Follow the on-screen prompts to confirm installation.
 
 4. Launch Revit 2025 (or open a new Revit window if Revit is already
-   running). RevCode will appear under the "Code & Automations" tab
+   running). RevCode will appear under the "ExyteArchi" tab
    in the ribbon.
 
 SILENT INSTALLATION
