@@ -5,16 +5,16 @@
 # ============================================================
 #
 #  One-liner usage (PowerShell):
-#    & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/irfanirw/RevCode/main/Install-RevCode-Remote.ps1').Content))
+#    & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/irfanirw/ExyteArchi/main/Install-RevCode-Remote.ps1').Content))
 #
 #  One-liner usage (Command Prompt / any terminal):
-#    powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/RevCode/main/Install-RevCode-Remote.ps1').Content))"
+#    powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/ExyteArchi/main/Install-RevCode-Remote.ps1').Content))"
 #
 #  Revit can stay open while this runs. Open Revit windows keep the version
 #  they loaded; any Revit window opened afterwards loads the new version.
 #
 #  To uninstall remotely, pass -Uninstall to the scriptblock invocation:
-#    powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/RevCode/main/Install-RevCode-Remote.ps1').Content)) -Uninstall"
+#    powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/ExyteArchi/main/Install-RevCode-Remote.ps1').Content)) -Uninstall"
 #
 # ============================================================
 
@@ -26,7 +26,7 @@ $ErrorActionPreference = "Stop"
 
 # ---- Configuration ----
 $RepoOwner  = "irfanirw"
-$RepoName   = "RevCode"
+$RepoName   = "ExyteArchi"
 $Branch     = "main"
 $PackageDir = "RevCode_v1.0.0"
 
@@ -73,9 +73,13 @@ try {
 
     # ---- Step 2: Extract the archive ----
     Write-Host "  [2/3] Extracting package..." -ForegroundColor Cyan
-    Expand-Archive -Path $ZipPath -DestinationPath $TempDir -Force
+    $ExtractDir = Join-Path $TempDir "extracted"
+    Expand-Archive -Path $ZipPath -DestinationPath $ExtractDir -Force
 
-    $ExtractedRoot  = Join-Path $TempDir "$RepoName-$Branch"
+    # GitHub names the archive's top folder "<repo>-<branch>". Pick it up
+    # rather than building the name, so a repository rename can't break it.
+    $ExtractedRoot  = Get-ChildItem -Path $ExtractDir -Directory | Select-Object -First 1 -ExpandProperty FullName
+    if (-not $ExtractedRoot) { $ExtractedRoot = $ExtractDir }
     $PackagePath    = Join-Path $ExtractedRoot $PackageDir
     $InstallerScript = Join-Path $PackagePath "Install-RevCode.ps1"
 
