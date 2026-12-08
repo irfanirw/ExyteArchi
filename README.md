@@ -22,7 +22,7 @@ ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** r
 | | <img src="src/RevCode/Resources/togglesectionbox16.png" width="16" height="16" alt="Toggle Section Box"> | Toggle Section Box | Switches the active 3D view between its section box and the full model |
 | **Sheets** | <img src="src/RevCode/Resources/titleblock32.png" width="32" height="32" alt="Assign Titleblock for Sheet Set"> | Assign Titleblock for Sheet Set | Sets a title block type, and optionally its parameters, on many sheets at once |
 
-The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action.
+The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle) and a sheet with a title block strip.
 
 ---
 
@@ -90,7 +90,18 @@ What a selection gives:
 | Two or more levels only | Between the lowest and highest, across the whole model |
 | A section, elevation or callout marker, an elevation marker with one view, or a plan/section view in the Project Browser, on its own | The view's crop region and depth (or view range, for plans) |
 
-**Quick Section Box** skips the dialog and reuses your last settings, which are saved in `%APPDATA%\RevCode\SectionBox.json`. **Toggle Section Box** switches the box off to see the whole model, and back on with the same extents.
+**Quick Section Box** skips the dialog and reuses your last settings, which are saved per Windows user in `%APPDATA%\RevCode\SectionBox.json`. The first time you use it, it shows the dialog so there are settings to reuse.
+
+**Toggle Section Box** works on the active 3D view. It switches the box off to show the whole model, and back on with the same extents. The extents are remembered until Revit closes; after a restart, switching the box back on uses whatever Revit kept.
+
+The section box is one step in Undo: **Ctrl+Z** puts the 3D view back as it was, and also removes the 3D view if Section Box had just created it. Otherwise a created view stays in the project and is reused next time.
+
+### Limitations
+
+- Boxes only rotate about the vertical axis, as Revit's own section boxes do. A sloped element gets a box that follows its plan direction.
+- A box from a section or elevation view with no far clip is made 30 ft (about 9 m) deep.
+- Picking elements in linked models works in any view where the link is visible; the elements' positions come from the link's placement, so moved and rotated links are handled.
+- Annotation (tags, text, dimensions) has no 3D extents and is ignored, apart from view markers, grids and levels.
 
 ---
 
@@ -183,9 +194,26 @@ powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-We
 | **Ctrl + V** | Paste a range from Excel at the current cell, or one value into every selected cell |
 | **Space** | Check or uncheck the highlighted item in the pickers |
 
+**Section Box**
+
+| Shortcut | Action |
+|---|---|
+| **Tab** | Before starting: cycle to an element inside a linked model, then click to select it |
+| **Esc** | While picking: cancel (click **Finish** on the Options Bar to confirm the pick) |
+| **Ctrl + Z** | Undo the section box |
+
 ---
 
 ## 🛠️ Troubleshooting
+
+- **Section Box says nothing in the selection could be boxed**
+  Nothing selected has 3D extents: for example only annotation, or several views or view markers (a view only gives a box when it is picked on its own). The message lists each item and why it was skipped.
+
+- **Section Box can't select elements in a linked model**
+  Hover over the element and press **Tab** until the linked element highlights, then click. Or start Section Box with nothing selected and choose **Pick elements in linked models**.
+
+- **"Revit refused the view name"**
+  Open **Section Box** (not Quick) and choose a different 3D view name. Names can't contain ``\ : { } [ ] | ; < > ? ` ~``.
 
 - **Remote installer says "Installer not found after extraction"**
   You're running an old copy of the command that points at `irfanirw/RevCode`. The repository is now `irfanirw/ExyteArchi`; use the command under [Quick Install](#-quick-install-remote).
