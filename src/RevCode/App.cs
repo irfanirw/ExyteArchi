@@ -216,19 +216,19 @@ public class App : IExternalApplication
                                "RevCode.Commands.NewScriptCommand")
             {
                 ToolTip = "Open the code editor with a blank script",
-                Image = LoadEmbeddedImage("RevCode.Resources.icon16.png"),
+                Image = LoadEmbeddedImage("RevCode.Resources.newscript16.png"),
             },
             new PushButtonData("RevCodeGalleryReload", "Reload Scripts", assemblyPath,
                                "RevCode.Commands.ReloadScriptsCommand")
             {
                 ToolTip = "Refresh the dropdown with the latest scripts from the scripts folder",
-                Image = LoadEmbeddedImage("RevCode.Resources.icon16.png"),
+                Image = LoadEmbeddedImage("RevCode.Resources.reloadscripts16.png"),
             },
             new PushButtonData("RevCodeGalleryManage", "Manage Gallery", assemblyPath,
                                "RevCode.Commands.ShowScriptsGalleryCommand")
             {
                 ToolTip = "Open Scripts Gallery to run, load, or delete saved scripts",
-                Image = LoadEmbeddedImage("RevCode.Resources.icon16.png"),
+                Image = LoadEmbeddedImage("RevCode.Resources.managegallery16.png"),
             });
     }
 
