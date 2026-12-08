@@ -52,6 +52,10 @@
     <EmbeddedResource Include="Resources\codeeditor16.png" />
     <EmbeddedResource Include="Resources\titleblock32.png" />
     <EmbeddedResource Include="Resources\titleblock16.png" />
+    <EmbeddedResource Include="Resources\sectionbox32.png" />
+    <EmbeddedResource Include="Resources\sectionbox16.png" />
+    <EmbeddedResource Include="Resources\quicksectionbox16.png" />
+    <EmbeddedResource Include="Resources\togglesectionbox16.png" />
   </ItemGroup>
 
   <!-- Copy .addin manifest and default sample scripts to output -->

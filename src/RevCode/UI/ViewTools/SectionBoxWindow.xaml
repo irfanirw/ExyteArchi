@@ -1,0 +1,74 @@
+<Window x:Class="RevCode.UI.ViewTools.SectionBoxWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStartupLocation="CenterOwner"
+        Title="Section Box"
+        Width="500" SizeToContent="Height" ResizeMode="NoResize">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/RevCode;component/UI/Sheets/SheetsTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Window.Style>
+        <StaticResource ResourceKey="SheetsWindow"/>
+    </Window.Style>
+
+    <StackPanel>
+        <!-- Header -->
+        <Border Background="{StaticResource HeaderBrush}" Padding="16,12">
+            <StackPanel>
+                <TextBlock Text="Section Box" Style="{StaticResource HeaderTitle}"/>
+                <TextBlock x:Name="SelectionText" Style="{StaticResource HeaderHint}"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Margin="16,14,16,4">
+
+            <!-- Target 3D view -->
+            <TextBlock Text="3D view" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <RadioButton x:Name="UseActiveRadio" Foreground="{StaticResource TextBrush}" Margin="0,0,0,6"
+                         Checked="Target_Changed"/>
+            <RadioButton x:Name="UseNamedRadio" Content="Use this 3D view (created if it doesn't exist):"
+                         Foreground="{StaticResource TextBrush}" Margin="0,0,0,6"
+                         Checked="Target_Changed"/>
+            <ComboBox x:Name="ViewCombo" IsEditable="True" Margin="20,0,0,4" Foreground="#1E1E2E"
+                      ToolTip="Pick one of the project's 3D views, or type a name for a new one"
+                      TextBoxBase.TextChanged="ViewCombo_TextChanged"
+                      SelectionChanged="ViewCombo_SelectionChanged"/>
+            <TextBlock x:Name="ViewNote" Style="{StaticResource HeaderHint}" Margin="20,0,0,12"/>
+
+            <!-- Buffer -->
+            <TextBlock Text="Buffer" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <DockPanel Margin="0,0,0,4">
+                <TextBox x:Name="BufferBox" Style="{StaticResource InputBox}" Width="140"
+                         ToolTip="Space added around the selection on every side"/>
+                <TextBlock Text="added on every side, in project units" VerticalAlignment="Center"
+                           Margin="10,0,0,0" Foreground="{StaticResource MutedBrush}"/>
+            </DockPanel>
+            <TextBlock x:Name="BufferError" Foreground="#F38BA8" FontSize="11" Margin="0,0,0,8"
+                       Visibility="Collapsed"/>
+
+            <!-- Options -->
+            <CheckBox x:Name="AlignCheck" Margin="0,8,0,6"
+                      Content="Align the box with a single wall, beam, duct, pipe, grid, scope box or view"/>
+            <CheckBox x:Name="TileCheck" Margin="0,0,0,10"
+                      Content="Tile windows after opening the 3D view"/>
+        </StackPanel>
+
+        <!-- Footer -->
+        <Border Background="{StaticResource HeaderBrush}" Padding="16,10">
+            <DockPanel LastChildFill="False">
+                <TextBlock Text="Quick Section Box reuses these settings." VerticalAlignment="Center"
+                           Foreground="{StaticResource MutedBrush}" FontSize="11" DockPanel.Dock="Left"/>
+                <Button Content="Cancel" Style="{StaticResource SecondaryButton}" DockPanel.Dock="Right"
+                        IsCancel="True"/>
+                <Button Content="Create Section Box" Style="{StaticResource PrimaryButton}" DockPanel.Dock="Right"
+                        Margin="0,0,8,0" IsDefault="True" Click="Accept_Click"/>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</Window>
