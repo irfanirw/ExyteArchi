@@ -10,11 +10,16 @@ ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** r
 
 ## 🧭 Ribbon Layout
 
-| Panel | Buttons | What it does |
-|---|---|---|
-| **Code Editor** | RevCode | Opens the C# editor pane |
-| **RevCode Scripts Gallery** | Scripts dropdown, New Script, Reload Scripts, Manage Gallery | Loads, runs and manages saved scripts |
-| **Sheets** | Assign Titleblock for Sheet Set | Sets a title block type, and optionally its parameters, on many sheets at once |
+| Panel | Icon | Button | What it does |
+|---|:---:|---|---|
+| **Code Editor** | <img src="src/RevCode/Resources/codeeditor32.png" width="32" height="32" alt="RevCode"> | RevCode | Opens the C# editor pane |
+| **RevCode Scripts Gallery** | | Scripts dropdown | Loads the chosen saved script into the editor |
+| | <img src="src/RevCode/Resources/newscript16.png" width="16" height="16" alt="New Script"> | New Script | Opens the editor with a blank script |
+| | <img src="src/RevCode/Resources/reloadscripts16.png" width="16" height="16" alt="Reload Scripts"> | Reload Scripts | Refreshes the dropdown from the scripts folder |
+| | <img src="src/RevCode/Resources/managegallery16.png" width="16" height="16" alt="Manage Gallery"> | Manage Gallery | Opens the Scripts Gallery to run, load or delete scripts |
+| **Sheets** | <img src="src/RevCode/Resources/titleblock32.png" width="32" height="32" alt="Assign Titleblock for Sheet Set"> | Assign Titleblock for Sheet Set | Sets a title block type, and optionally its parameters, on many sheets at once |
+
+The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action.
 
 ---
 
@@ -51,7 +56,7 @@ ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** r
         ├── Services/              # Roslyn code compiler
         ├── UI/                    # Editor and scripts gallery
         │   └── Sheets/            # Sheets windows (pickers, parameter grid, report)
-        ├── Resources/             # Ribbon icons
+        ├── Resources/             # Ribbon icons (PNG, 32 px for large buttons, 16 px for small)
         └── DefaultScripts/        # Template scripts copied to %APPDATA%\RevCode\Scripts
 ```
 
