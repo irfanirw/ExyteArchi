@@ -116,7 +116,7 @@ public class App : IExternalApplication
 
     private void CreateRibbonUI(UIControlledApplication application)
     {
-        string tabName = "Code & Automations";
+        string tabName = "ExyteArchi";
 
         try
         {
@@ -124,7 +124,7 @@ public class App : IExternalApplication
         }
         catch
         {
-            // Tab may already exist (shared with RevAI)
+            // Tab may already exist (shared with other add-ins)
         }
 
         var panel = GetOrCreateRibbonPanel(application, tabName, "Code Editor");
