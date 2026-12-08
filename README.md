@@ -17,6 +17,9 @@ ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** r
 | | <img src="src/RevCode/Resources/newscript16.png" width="16" height="16" alt="New Script"> | New Script | Opens the editor with a blank script |
 | | <img src="src/RevCode/Resources/reloadscripts16.png" width="16" height="16" alt="Reload Scripts"> | Reload Scripts | Refreshes the dropdown from the scripts folder |
 | | <img src="src/RevCode/Resources/managegallery16.png" width="16" height="16" alt="Manage Gallery"> | Manage Gallery | Opens the Scripts Gallery to run, load or delete scripts |
+| **View** | <img src="src/RevCode/Resources/sectionbox32.png" width="32" height="32" alt="Section Box"> | Section Box | Opens a 3D view with a section box around the selection, including linked elements |
+| | <img src="src/RevCode/Resources/quicksectionbox16.png" width="16" height="16" alt="Quick Section Box"> | Quick Section Box | Section Box without the options dialog, using the last settings |
+| | <img src="src/RevCode/Resources/togglesectionbox16.png" width="16" height="16" alt="Toggle Section Box"> | Toggle Section Box | Switches the active 3D view between its section box and the full model |
 | **Sheets** | <img src="src/RevCode/Resources/titleblock32.png" width="32" height="32" alt="Assign Titleblock for Sheet Set"> | Assign Titleblock for Sheet Set | Sets a title block type, and optionally its parameters, on many sheets at once |
 
 The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action.
@@ -52,13 +55,42 @@ The RevCode and gallery icons share one style: a dark editor window in the same 
         ├── App.cs                 # Ribbon setup (ExyteArchi tab and its panels)
         ├── Commands/              # Ribbon commands
         ├── Sheets/                # Title block assignment logic
+        ├── ViewTools/             # Section Box logic and settings
         ├── Core/                  # ExternalEvent execution handler
         ├── Services/              # Roslyn code compiler
         ├── UI/                    # Editor and scripts gallery
-        │   └── Sheets/            # Sheets windows (pickers, parameter grid, report)
+        │   ├── Sheets/            # Sheets windows (pickers, parameter grid, report)
+        │   └── ViewTools/         # Section Box options window
         ├── Resources/             # Ribbon icons (PNG, 32 px for large buttons, 16 px for small)
         └── DefaultScripts/        # Template scripts copied to %APPDATA%\RevCode\Scripts
 ```
+
+---
+
+## 📦 Section Box
+
+On the **ExyteArchi** tab, **View** panel. Modelled on COINS Auto Section Box.
+
+1. **Select** one or more elements in any view: plan, section, elevation or 3D. Press **Tab** to select elements inside a linked model; host and linked elements can be mixed. With nothing selected, you can pick elements in this model, pick elements in linked models, or use the active view's extents.
+2. **Choose options**:
+   - **3D view**: the active 3D view, or a named 3D view that is created if it doesn't exist. The default is `Section Box - <your Revit user name>`, so each team member gets their own view and its visibility settings are kept between uses.
+   - **Buffer**: space added on every side, in project units (default 300 mm).
+   - **Align**: one wall, beam, duct, pipe or other linear element, grid, scope box or view on its own gives a box rotated to follow it.
+   - **Tile windows**: shows the original view and the 3D view side by side.
+3. Revit opens the 3D view with the section box set and zooms to it. Selected items that can't be boxed are listed afterwards.
+
+What a selection gives:
+
+| Selected | Section box |
+|---|---|
+| Elements (host and/or linked) | Around all of them, plus the buffer |
+| A single linear element, grid or scope box | Aligned with it |
+| Levels with other elements | Stretched to reach the levels |
+| One level only | The storey from that level to the next one up, across the whole model |
+| Two or more levels only | Between the lowest and highest, across the whole model |
+| A section, elevation or callout marker, an elevation marker with one view, or a plan/section view in the Project Browser, on its own | The view's crop region and depth (or view range, for plans) |
+
+**Quick Section Box** skips the dialog and reuses your last settings, which are saved in `%APPDATA%\RevCode\SectionBox.json`. **Toggle Section Box** switches the box off to see the whole model, and back on with the same extents.
 
 ---
 
