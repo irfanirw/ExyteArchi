@@ -157,6 +157,17 @@ public class App : IExternalApplication
                 $"The Scripts Gallery panel could not be created.\n\n{ex.Message}\n\nThe Code Editor is still available.");
         }
 
+        // ---- View panel ----
+        try
+        {
+            CreateViewPanel(application, tabName, assemblyPath);
+        }
+        catch (Exception ex)
+        {
+            TaskDialog.Show("ExyteArchi – View Setup Error",
+                $"The View panel could not be created.\n\n{ex.Message}");
+        }
+
         // ---- Sheets panel ----
         try
         {
@@ -167,6 +178,42 @@ public class App : IExternalApplication
             TaskDialog.Show("ExyteArchi – Sheets Setup Error",
                 $"The Sheets panel could not be created.\n\n{ex.Message}");
         }
+    }
+
+    // ── View panel ────────────────────────────────────────────────────────────
+
+    private static void CreateViewPanel(UIControlledApplication application, string tabName, string assemblyPath)
+    {
+        var viewPanel = GetOrCreateRibbonPanel(application, tabName, "View");
+
+        viewPanel.AddItem(new PushButtonData(
+            "ExyteArchiSectionBox",
+            "Section Box",
+            assemblyPath,
+            "RevCode.Commands.SectionBoxCommand")
+        {
+            ToolTip = "Open a 3D view with a section box around the selected elements, including elements in linked models",
+            LongDescription = "Select elements in any view (press Tab to select inside a linked model), then click Section Box. " +
+                              "Choose the 3D view to use and the buffer around the selection. A single wall, beam, duct, pipe, " +
+                              "grid, scope box or view gives a box aligned with it; levels set the height; a section, elevation " +
+                              "or callout marker on its own gives a box from that view's extents.",
+            LargeImage = LoadEmbeddedImage("RevCode.Resources.sectionbox32.png"),
+            Image = LoadEmbeddedImage("RevCode.Resources.sectionbox16.png"),
+        });
+
+        viewPanel.AddStackedItems(
+            new PushButtonData("ExyteArchiQuickSectionBox", "Quick Section Box", assemblyPath,
+                               "RevCode.Commands.QuickSectionBoxCommand")
+            {
+                ToolTip = "Section Box without the options dialog, using the settings you chose last time",
+                Image = LoadEmbeddedImage("RevCode.Resources.quicksectionbox16.png"),
+            },
+            new PushButtonData("ExyteArchiToggleSectionBox", "Toggle Section Box", assemblyPath,
+                               "RevCode.Commands.ToggleSectionBoxCommand")
+            {
+                ToolTip = "Switch the active 3D view between its section box and the full model",
+                Image = LoadEmbeddedImage("RevCode.Resources.togglesectionbox16.png"),
+            });
     }
 
     // ── Sheets panel ──────────────────────────────────────────────────────────
