@@ -45,8 +45,9 @@
 
   <!-- Embedded icon resources -->
   <ItemGroup>
-    <EmbeddedResource Include="Resources\icon32.png" />
-    <EmbeddedResource Include="Resources\icon16.png" />
+    <EmbeddedResource Include="Resources\newscript16.png" />
+    <EmbeddedResource Include="Resources\reloadscripts16.png" />
+    <EmbeddedResource Include="Resources\managegallery16.png" />
     <EmbeddedResource Include="Resources\codeeditor32.png" />
     <EmbeddedResource Include="Resources\codeeditor16.png" />
     <EmbeddedResource Include="Resources\titleblock32.png" />
