@@ -19,6 +19,7 @@ RevCode is an **Autodesk Revit 2025** add-in that lets you write, compile and ru
 - Runtime C# compilation via **Roslyn** (Microsoft.CodeAnalysis)
 - Thread-safe execution through Revit's `ExternalEvent` mechanism
 - Lives under the **"ExyteArchi"** ribbon tab
+- **Sheets ▸ Assign Titleblock for Sheet Set** — set a title block type on many sheets at once (see below)
 - No admin privileges required for installation
 
 ---
@@ -36,11 +37,25 @@ RevCode is an **Autodesk Revit 2025** add-in that lets you write, compile and ru
         ├── RevCode.addin          # Revit add-in manifest
         ├── App.cs                 # Ribbon setup
         ├── Commands/              # Ribbon commands
+        ├── Sheets/                # Title block assignment logic
         ├── Core/                  # ExternalEvent execution handler
         ├── Services/              # Roslyn code compiler
-        ├── UI/                    # Editor and scripts gallery
+        ├── UI/                    # Editor, scripts gallery and Sheets windows
         └── DefaultScripts/        # Template scripts copied to %APPDATA%\RevCode\Scripts
 ```
+
+---
+
+## 📄 Assign Titleblock for Sheet Set
+
+On the **ExyteArchi** tab, **Sheets** panel:
+
+1. **Select sheets.** Use the dropdown to list all sheets, one print sheet set, or one sheet collection, then check the sheets to update. Sheets already selected in the Project Browser start checked.
+2. **Pick a title block type.** It replaces the title block on each sheet, or is placed at the origin on sheets that have none.
+3. **Optionally set instance parameters.** Choose the parameters, then fill in a grid with one row per sheet. Ctrl+C and Ctrl+V copy and paste ranges to and from Excel. Leave a cell empty to keep the current value, or type `<clear>` to empty a text parameter. Numbers with units use the project's units (for example `10 mm`).
+4. **Review the report.** Each sheet is updated separately, so one failure doesn't stop the rest. The report lists updated sheets and why any others were not. The whole change is a single Undo step.
+
+Sheets with more than one title block, and placeholder sheets, are skipped.
 
 ---
 
