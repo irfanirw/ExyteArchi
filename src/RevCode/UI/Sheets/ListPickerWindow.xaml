@@ -1,0 +1,87 @@
+<Window x:Class="RevCode.UI.Sheets.ListPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStartupLocation="CenterOwner"
+        Title="ExyteArchi"
+        Width="520" Height="600" MinWidth="400" MinHeight="380">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/RevCode;component/UI/Sheets/SheetsTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Window.Style>
+        <StaticResource ResourceKey="SheetsWindow"/>
+    </Window.Style>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" Padding="16,12">
+            <StackPanel>
+                <TextBlock x:Name="HeadingText" Style="{StaticResource HeaderTitle}"/>
+                <TextBlock x:Name="HintText" Style="{StaticResource HeaderHint}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Group (sheet set) dropdown + search -->
+        <StackPanel Grid.Row="1" Margin="16,10,16,6">
+            <DockPanel x:Name="GroupRow" Margin="0,0,0,8" Visibility="Collapsed">
+                <TextBlock x:Name="GroupLabel" Text="Show:" VerticalAlignment="Center"
+                           Margin="0,0,8,0" Foreground="{StaticResource MutedBrush}"/>
+                <ComboBox x:Name="GroupCombo" DisplayMemberPath="Name" Foreground="#1E1E2E"
+                          SelectionChanged="GroupCombo_SelectionChanged"/>
+            </DockPanel>
+            <TextBox x:Name="SearchBox" Style="{StaticResource InputBox}"
+                     TextChanged="SearchBox_TextChanged"
+                     ToolTip="Type to filter the list"/>
+        </StackPanel>
+
+        <!-- Items -->
+        <ListBox x:Name="ItemsList" Grid.Row="2" Margin="16,0,16,0"
+                 Style="{StaticResource ItemList}"
+                 MouseDoubleClick="ItemsList_MouseDoubleClick"
+                 PreviewKeyDown="ItemsList_KeyDown">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                  Margin="2,3"
+                                  Visibility="{Binding CheckVisibility}"/>
+                        <TextBlock Text="{Binding Label}" Margin="4,3"
+                                   Visibility="{Binding TextVisibility}"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Footer -->
+        <Border Grid.Row="3" Background="{StaticResource HeaderBrush}" Padding="16,10" Margin="0,10,0,0">
+            <DockPanel LastChildFill="False">
+                <StackPanel x:Name="CheckButtons" Orientation="Horizontal" DockPanel.Dock="Left">
+                    <Button Content="Check All" Style="{StaticResource SecondaryButton}"
+                            Click="CheckAll_Click" Margin="0,0,6,0"
+                            ToolTip="Check every item currently listed"/>
+                    <Button Content="Check None" Style="{StaticResource SecondaryButton}"
+                            Click="CheckNone_Click" Margin="0,0,10,0"
+                            ToolTip="Uncheck every item currently listed"/>
+                    <TextBlock x:Name="CountText" VerticalAlignment="Center"
+                               Foreground="{StaticResource MutedBrush}"/>
+                </StackPanel>
+                <Button Content="Cancel" Style="{StaticResource SecondaryButton}" DockPanel.Dock="Right"
+                        IsCancel="True"/>
+                <Button x:Name="AcceptButton" Style="{StaticResource PrimaryButton}" DockPanel.Dock="Right"
+                        Margin="0,0,8,0" IsDefault="True" Click="Accept_Click"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
