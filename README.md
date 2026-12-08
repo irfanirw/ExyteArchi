@@ -1,14 +1,24 @@
-# RevCode — C# Code Editor for Revit 2025
+# ExyteArchi — Revit 2025 Tools
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Revit 2025](https://img.shields.io/badge/Revit-2025-blue)](https://www.autodesk.com/products/revit/)
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0-purple)](https://dotnet.microsoft.com/)
 
-RevCode is an **Autodesk Revit 2025** add-in that lets you write, compile and run C# against the Revit API directly inside Revit.
+ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** ribbon tab. They ship as one add-in, **RevCode**, which is why the files, folders and installer scripts carry that name.
 
 ---
 
-## ✨ Features
+## 🧭 Ribbon Layout
+
+| Panel | Buttons | What it does |
+|---|---|---|
+| **Code Editor** | RevCode | Opens the C# editor pane |
+| **RevCode Scripts Gallery** | Scripts dropdown, New Script, Reload Scripts, Manage Gallery | Loads, runs and manages saved scripts |
+| **Sheets** | Assign Titleblock for Sheet Set | Sets a title block type, and optionally its parameters, on many sheets at once |
+
+---
+
+## ✨ RevCode Code Editor
 
 - **Built-in C# editor** — write and run Revit API code directly
 - **Immediate execution** — press **F5** to compile and run
@@ -18,15 +28,14 @@ RevCode is an **Autodesk Revit 2025** add-in that lets you write, compile and ru
 - **Script gallery** — browse, load, run, and manage saved scripts from the Revit ribbon
 - Runtime C# compilation via **Roslyn** (Microsoft.CodeAnalysis)
 - Thread-safe execution through Revit's `ExternalEvent` mechanism
-- Lives under the **"ExyteArchi"** ribbon tab
-- **Sheets ▸ Assign Titleblock for Sheet Set** — set a title block type on many sheets at once (see below)
-- No admin privileges required for installation
 
 ---
 
 ## 🗂️ Project Structure
 
 ```
+├── README.md
+├── LICENSE
 ├── Install-RevCode.ps1            # Local installer / uninstaller (uses src/RevCode/bin/Release)
 ├── Install-RevCode-Remote.ps1     # Remote installer (downloads this repo, runs the packaged installer)
 ├── RevCode_v1.0.0/                # Ready-to-install package (binaries + installer)
@@ -35,12 +44,14 @@ RevCode is an **Autodesk Revit 2025** add-in that lets you write, compile and ru
         ├── RevCode.sln
         ├── RevCode.csproj         # .NET 8.0, Roslyn
         ├── RevCode.addin          # Revit add-in manifest
-        ├── App.cs                 # Ribbon setup
+        ├── App.cs                 # Ribbon setup (ExyteArchi tab and its panels)
         ├── Commands/              # Ribbon commands
         ├── Sheets/                # Title block assignment logic
         ├── Core/                  # ExternalEvent execution handler
         ├── Services/              # Roslyn code compiler
-        ├── UI/                    # Editor, scripts gallery and Sheets windows
+        ├── UI/                    # Editor and scripts gallery
+        │   └── Sheets/            # Sheets windows (pickers, parameter grid, report)
+        ├── Resources/             # Ribbon icons
         └── DefaultScripts/        # Template scripts copied to %APPDATA%\RevCode\Scripts
 ```
 
@@ -57,6 +68,8 @@ On the **ExyteArchi** tab, **Sheets** panel:
 
 Sheets with more than one title block, and placeholder sheets, are skipped.
 
+> Writable title block parameters that belong to the sheet, such as **Sheet Number** or **Sheet Name**, change the sheet itself. A duplicate sheet number is reported as a failure for that sheet.
+
 ---
 
 ## 🚀 Getting Started
@@ -69,7 +82,7 @@ powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-We
 
 > The remote installer downloads this repository's archive, so it only works while the repository is **public**.
 
-You don't need to close Revit to install or update. Revit windows that are already open keep the version they loaded; any Revit window opened afterwards loads the new version.
+No admin rights are needed. You don't need to close Revit to install or update. Revit windows that are already open keep the version they loaded; any Revit window opened afterwards loads the new version.
 
 ### Prerequisites (for building from source)
 
@@ -78,6 +91,8 @@ You don't need to close Revit to install or update. Revit windows that are alrea
 | [Autodesk Revit](https://www.autodesk.com/products/revit/) | 2025 |
 | [.NET SDK](https://dotnet.microsoft.com/download) | 8.0+ |
 | [Visual Studio](https://visualstudio.microsoft.com/) (optional) | 2022 17.0+ |
+
+The project references the Revit API from `C:\Program Files\Autodesk\Revit 2025`. If Revit is installed elsewhere, pass `-p:RevitInstallDir="<path>"` to `dotnet build`.
 
 ### Build
 
@@ -116,14 +131,27 @@ powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-We
 
 ## 🎹 Keyboard Shortcuts
 
+**Code editor**
+
 | Shortcut | Action |
 |---|---|
 | **F5** | Run code |
 | **Ctrl + C / V / A** | Copy / Paste / Select All |
 
+**Assign Titleblock for Sheet Set**
+
+| Shortcut | Action |
+|---|---|
+| **Ctrl + C** | Copy the selected cells (pastes into Excel as a range) |
+| **Ctrl + V** | Paste a range from Excel at the current cell, or one value into every selected cell |
+| **Space** | Check or uncheck the highlighted item in the pickers |
+
 ---
 
 ## 🛠️ Troubleshooting
+
+- **Remote installer says "Installer not found after extraction"**
+  You're running an old copy of the command that points at `irfanirw/RevCode`. The repository is now `irfanirw/ExyteArchi`; use the command under [Quick Install](#-quick-install-remote).
 
 - **`CS0246`/`CS0518` errors mentioning `System` types (e.g. `Predefined type 'System.Object' is not defined`)**
   The Roslyn compiler couldn't resolve core .NET runtime assemblies. `CodeCompiler` falls back to referencing `System.Private.CoreLib.dll` and related assemblies from the runtime directory when `TRUSTED_PLATFORM_ASSEMBLIES` is unavailable. Rebuild and reinstall if you see this on an older build.
