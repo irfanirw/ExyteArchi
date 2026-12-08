@@ -327,7 +327,7 @@ if (Test-RevitRunning) {
 } else {
     Write-Host "  Launch Revit $RevitVersion to use $AppName v$AppVersion." -ForegroundColor White
 }
-Write-Host "  The plugin will appear under the 'Code & Automations' tab." -ForegroundColor White
+Write-Host "  The plugin will appear under the 'ExyteArchi' tab." -ForegroundColor White
 Write-Host ""
 
 if (-not $Silent) { Read-Host "  Press Enter to exit" }
