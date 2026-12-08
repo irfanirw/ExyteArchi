@@ -1,0 +1,63 @@
+<Window x:Class="RevCode.UI.Sheets.ParameterGridWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStartupLocation="CenterOwner"
+        Title="Assign Titleblock - Instance Parameters"
+        Width="980" Height="620" MinWidth="560" MinHeight="360">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/RevCode;component/UI/Sheets/SheetsTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Window.Style>
+        <StaticResource ResourceKey="SheetsWindow"/>
+    </Window.Style>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" Padding="16,12">
+            <StackPanel>
+                <TextBlock Text="Instance parameter values per sheet" Style="{StaticResource HeaderTitle}"/>
+                <TextBlock Style="{StaticResource HeaderHint}">
+                    Leave a cell empty to keep the current value. Type &lt;clear&gt; to empty a text parameter.
+                    Numbers with units use the project's units (for example 10 mm). Element IDs are numbers.
+                </TextBlock>
+                <TextBlock Style="{StaticResource HeaderHint}">
+                    Ctrl+C copies the selected cells; Ctrl+V pastes a range copied from Excel at the current cell,
+                    or one copied value into every selected cell.
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <DataGrid x:Name="ParameterGrid" Grid.Row="1" Margin="16,12,16,0"
+                  Style="{StaticResource ValueGrid}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False" CanUserDeleteRows="False"
+                  CanUserSortColumns="False" CanUserReorderColumns="False"
+                  SelectionUnit="Cell" SelectionMode="Extended"
+                  ClipboardCopyMode="None"
+                  FrozenColumnCount="1"
+                  EnableRowVirtualization="True"
+                  PreviewKeyDown="ParameterGrid_PreviewKeyDown"/>
+
+        <Border Grid.Row="2" Background="{StaticResource HeaderBrush}" Padding="16,10" Margin="0,12,0,0">
+            <DockPanel LastChildFill="False">
+                <TextBlock x:Name="SummaryText" DockPanel.Dock="Left" VerticalAlignment="Center"
+                           Foreground="{StaticResource MutedBrush}"/>
+                <Button Content="Cancel" Style="{StaticResource SecondaryButton}" DockPanel.Dock="Right"
+                        IsCancel="True"/>
+                <Button Content="Apply" Style="{StaticResource PrimaryButton}" DockPanel.Dock="Right"
+                        Margin="0,0,8,0" Click="Accept_Click"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

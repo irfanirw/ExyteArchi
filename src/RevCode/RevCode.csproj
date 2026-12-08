@@ -47,6 +47,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\icon32.png" />
     <EmbeddedResource Include="Resources\icon16.png" />
+    <EmbeddedResource Include="Resources\titleblock32.png" />
+    <EmbeddedResource Include="Resources\titleblock16.png" />
   </ItemGroup>
 
   <!-- Copy .addin manifest and default sample scripts to output -->

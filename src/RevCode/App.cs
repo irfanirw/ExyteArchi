@@ -156,6 +156,39 @@ public class App : IExternalApplication
             TaskDialog.Show("RevCode – Gallery Setup Error",
                 $"The Scripts Gallery panel could not be created.\n\n{ex.Message}\n\nThe Code Editor is still available.");
         }
+
+        // ---- Sheets panel ----
+        try
+        {
+            CreateSheetsPanel(application, tabName, assemblyPath);
+        }
+        catch (Exception ex)
+        {
+            TaskDialog.Show("ExyteArchi – Sheets Setup Error",
+                $"The Sheets panel could not be created.\n\n{ex.Message}");
+        }
+    }
+
+    // ── Sheets panel ──────────────────────────────────────────────────────────
+
+    private static void CreateSheetsPanel(UIControlledApplication application, string tabName, string assemblyPath)
+    {
+        var sheetsPanel = GetOrCreateRibbonPanel(application, tabName, "Sheets");
+
+        sheetsPanel.AddItem(new PushButtonData(
+            "ExyteArchiAssignTitleblock",
+            "Assign Titleblock\nfor Sheet Set",
+            assemblyPath,
+            "RevCode.Commands.AssignTitleblockCommand")
+        {
+            ToolTip = "Set a title block type on many sheets at once, optionally with per-sheet instance parameter values",
+            LongDescription = "Pick sheets (all sheets, a print sheet set or a sheet collection), pick a title block type, " +
+                              "and optionally fill in title block instance parameters per sheet in a grid that accepts " +
+                              "Excel copy and paste. Each sheet is updated separately and a report lists any that failed. " +
+                              "The whole change is one Undo step.",
+            LargeImage = LoadEmbeddedImage("RevCode.Resources.titleblock32.png"),
+            Image = LoadEmbeddedImage("RevCode.Resources.titleblock16.png"),
+        });
     }
 
     // ── Scripts Gallery panel ─────────────────────────────────────────────────
