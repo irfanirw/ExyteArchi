@@ -5,16 +5,16 @@
 # ============================================================
 #
 #  One-liner usage (PowerShell):
-#    & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/irfanirw/copilot_revit/main/Install-RevCode-Remote.ps1').Content))
+#    & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/irfanirw/RevCode/main/Install-RevCode-Remote.ps1').Content))
 #
 #  One-liner usage (Command Prompt / any terminal):
-#    powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/copilot_revit/main/Install-RevCode-Remote.ps1').Content))"
+#    powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/RevCode/main/Install-RevCode-Remote.ps1').Content))"
 #
 #  Revit can stay open while this runs. Open Revit windows keep the version
 #  they loaded; any Revit window opened afterwards loads the new version.
 #
 #  To uninstall remotely, pass -Uninstall to the scriptblock invocation:
-#    powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/copilot_revit/main/Install-RevCode-Remote.ps1').Content)) -Uninstall"
+#    powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/RevCode/main/Install-RevCode-Remote.ps1').Content)) -Uninstall"
 #
 # ============================================================
 
@@ -26,7 +26,7 @@ $ErrorActionPreference = "Stop"
 
 # ---- Configuration ----
 $RepoOwner  = "irfanirw"
-$RepoName   = "copilot_revit"
+$RepoName   = "RevCode"
 $Branch     = "main"
 $PackageDir = "RevCode_v1.0.0"
 

@@ -212,8 +212,8 @@ if (-not (Test-Path (Join-Path $SourceDir "$AppName.dll"))) {
     Write-Host "          $SourceDir" -ForegroundColor Red
     Write-Host ""
     Write-Host "  Please build the solution first:" -ForegroundColor Yellow
-    Write-Host "    dotnet build RevAI.sln -c Release" -ForegroundColor White
-    Write-Host "  or:  msbuild RevAI.sln /p:Configuration=Release" -ForegroundColor White
+    Write-Host "    dotnet build src\RevCode\RevCode.sln -c Release" -ForegroundColor White
+    Write-Host "  or:  msbuild src\RevCode\RevCode.sln /p:Configuration=Release" -ForegroundColor White
     Write-Host ""
     if (-not $Silent) { Read-Host "  Press Enter to exit" }
     exit 1
