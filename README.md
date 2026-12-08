@@ -49,7 +49,7 @@ RevCode is an **Autodesk Revit 2025** add-in that lets you write, compile and ru
 ### ⚡ Quick Install (Remote)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/RevCode/main/Install-RevCode-Remote.ps1').Content))"
+powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/ExyteArchi/main/Install-RevCode-Remote.ps1').Content))"
 ```
 
 > The remote installer downloads this repository's archive, so it only works while the repository is **public**.
@@ -94,7 +94,7 @@ powershell -ExecutionPolicy Bypass -File Install-RevCode.ps1 -Uninstall
 Remote uninstall:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/RevCode/main/Install-RevCode-Remote.ps1').Content)) -Uninstall"
+powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/ExyteArchi/main/Install-RevCode-Remote.ps1').Content)) -Uninstall"
 ```
 
 ---
