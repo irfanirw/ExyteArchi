@@ -139,8 +139,8 @@ public class App : IExternalApplication
         {
             ToolTip = "Open C# code editor for Revit API automation",
             LongDescription = "Write and execute C# code directly against the Revit API. Ideal for quick scripts, testing API calls, and automation tasks.",
-            LargeImage = LoadEmbeddedImage("RevCode.Resources.icon32.png"),
-            Image = LoadEmbeddedImage("RevCode.Resources.icon16.png")
+            LargeImage = LoadEmbeddedImage("RevCode.Resources.codeeditor32.png"),
+            Image = LoadEmbeddedImage("RevCode.Resources.codeeditor16.png")
         };
 
         panel.AddItem(buttonData);
