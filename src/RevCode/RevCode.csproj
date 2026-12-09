@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>RevCode</RootNamespace>
-    <AssemblyName>RevCode</AssemblyName>
+    <AssemblyName>ExyteArchi</AssemblyName>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <Company>Irfan Irwanuddin</Company>
     <Authors>Irfan Irwanuddin</Authors>

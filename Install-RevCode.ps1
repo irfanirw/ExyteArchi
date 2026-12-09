@@ -25,6 +25,7 @@ $ErrorActionPreference = "Stop"
 
 # ---- Configuration ----
 $AppName        = "RevCode"
+$DllName        = "ExyteArchi"   # the add-in assembly; folder and manifest keep the RevCode name
 $AppVersion     = "1.0.0"
 $RevitVersion   = "2025"
 $AddinsRoot     = Join-Path $env:APPDATA "Autodesk\Revit\Addins\$RevitVersion"
@@ -207,7 +208,7 @@ if ($Uninstall) {
 Write-Banner
 
 # Validate source exists
-if (-not (Test-Path (Join-Path $SourceDir "$AppName.dll"))) {
+if (-not (Test-Path (Join-Path $SourceDir "$DllName.dll"))) {
     Write-Host "  [ERROR] Build output not found at:" -ForegroundColor Red
     Write-Host "          $SourceDir" -ForegroundColor Red
     Write-Host ""
@@ -221,7 +222,7 @@ if (-not (Test-Path (Join-Path $SourceDir "$AppName.dll"))) {
 
 $Stamp      = "v{0}_{1}" -f $AppVersion, (Get-Date -Format "yyyyMMdd-HHmmss")
 $InstallDir = Join-Path $PluginFolder $Stamp
-$InstallDll = Join-Path $InstallDir "$AppName.dll"
+$InstallDll = Join-Path $InstallDir "$DllName.dll"
 
 Write-RevitNotice
 
@@ -261,7 +262,7 @@ $cert = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert -ErrorAction Silentl
 if ($cert) {
     $sig = Set-AuthenticodeSignature -FilePath $InstallDll -Certificate $cert -HashAlgorithm SHA256 -TimestampServer "http://timestamp.digicert.com" -ErrorAction SilentlyContinue
     if ($sig.Status -eq "Valid") {
-        Write-Host "  [OK] Code-signed $AppName.dll" -ForegroundColor Green
+        Write-Host "  [OK] Code-signed $DllName.dll" -ForegroundColor Green
     } else {
         Write-Host "  [--] Code signing skipped (cert not fully trusted)" -ForegroundColor DarkGray
     }
