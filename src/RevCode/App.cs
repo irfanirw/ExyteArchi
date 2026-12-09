@@ -168,6 +168,17 @@ public class App : IExternalApplication
                 $"The View panel could not be created.\n\n{ex.Message}");
         }
 
+        // ---- Elements panel ----
+        try
+        {
+            CreateElementsPanel(application, tabName, assemblyPath);
+        }
+        catch (Exception ex)
+        {
+            TaskDialog.Show("ExyteArchi – Elements Setup Error",
+                $"The Elements panel could not be created.\n\n{ex.Message}");
+        }
+
         // ---- Sheets panel ----
         try
         {
@@ -214,6 +225,27 @@ public class App : IExternalApplication
                 ToolTip = "Switch the active 3D view between its section box and the full model",
                 Image = LoadEmbeddedImage("RevCode.Resources.togglesectionbox16.png"),
             });
+    }
+
+    // ── Elements panel ────────────────────────────────────────────────────────
+
+    private static void CreateElementsPanel(UIControlledApplication application, string tabName, string assemblyPath)
+    {
+        var elementsPanel = GetOrCreateRibbonPanel(application, tabName, "Elements");
+
+        elementsPanel.AddItem(new PushButtonData(
+            "ExyteArchiCulprit",
+            "Culprit",
+            assemblyPath,
+            "RevCode.Commands.CulpritCommand")
+        {
+            ToolTip = "Click an element to see who created it, who owns it now, and its element ID",
+            LongDescription = "Works for elements in this model and in linked models; for a linked element the " +
+                              "linked file name is shown too. Creator and owner come from worksharing, so they " +
+                              "are only available in workshared models.",
+            LargeImage = LoadEmbeddedImage("RevCode.Resources.culprit32.png"),
+            Image = LoadEmbeddedImage("RevCode.Resources.culprit16.png"),
+        });
     }
 
     // ── Sheets panel ──────────────────────────────────────────────────────────
