@@ -20,9 +20,10 @@ ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** r
 | **View** | <img src="src/RevCode/Resources/sectionbox32.png" width="32" height="32" alt="Section Box"> | Section Box | Opens a 3D view with a section box around the selection, including linked elements |
 | | <img src="src/RevCode/Resources/quicksectionbox16.png" width="16" height="16" alt="Quick Section Box"> | Quick Section Box | Section Box without the options dialog, using the last settings |
 | | <img src="src/RevCode/Resources/togglesectionbox16.png" width="16" height="16" alt="Toggle Section Box"> | Toggle Section Box | Switches the active 3D view between its section box and the full model |
+| **Elements** | <img src="src/RevCode/Resources/culprit32.png" width="32" height="32" alt="Culprit"> | Culprit | Click an element to see who created it, who owns it now and its element ID, in this model or a linked model |
 | **Sheets** | <img src="src/RevCode/Resources/titleblock32.png" width="32" height="32" alt="Assign Titleblock for Sheet Set"> | Assign Titleblock for Sheet Set | Sets a title block type, and optionally its parameters, on many sheets at once |
 
-The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle) and a sheet with a title block strip.
+The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle), a person under a magnifying glass for Culprit, and a sheet with a title block strip.
 
 ---
 
@@ -56,11 +57,13 @@ The RevCode and gallery icons share one style: a dark editor window in the same 
         ├── Commands/              # Ribbon commands
         ├── Sheets/                # Title block assignment logic
         ├── ViewTools/             # Section Box logic and settings
+        ├── Elements/              # Culprit (worksharing details) logic
         ├── Core/                  # ExternalEvent execution handler
         ├── Services/              # Roslyn code compiler
         ├── UI/                    # Editor and scripts gallery
         │   ├── Sheets/            # Sheets windows (pickers, parameter grid, report)
-        │   └── ViewTools/         # Section Box options window
+        │   ├── ViewTools/         # Section Box options window
+        │   └── Elements/          # Culprit window
         ├── Resources/             # Ribbon icons (PNG, 32 px for large buttons, 16 px for small)
         └── DefaultScripts/        # Template scripts copied to %APPDATA%\RevCode\Scripts
 ```
@@ -102,6 +105,29 @@ The section box is one step in Undo: **Ctrl+Z** puts the 3D view back as it was,
 - A box from a section or elevation view with no far clip is made 30 ft (about 9 m) deep.
 - Picking elements in linked models works in any view where the link is visible; the elements' positions come from the link's placement, so moved and rotated links are handled.
 - Annotation (tags, text, dimensions) has no 3D extents and is ignored, apart from view markers, grids and levels.
+
+---
+
+## 🔍 Culprit
+
+On the **ExyteArchi** tab, **Elements** panel.
+
+1. Click **Culprit**.
+2. Click an element in the view. Elements inside linked models can be clicked directly; no Tab needed.
+3. A window shows:
+   - **Created by**
+   - **Current owner**: the user who has the element borrowed, or "Nobody (not borrowed)"
+   - **Element ID**: for a linked element, its ID inside the linked file
+   - **Linked file**: the linked file's name and link instance, for linked elements
+   - **Last changed by** and **Workset**, when available
+
+**Pick Another** checks the next element straight away; **Copy** puts all the details on the clipboard; **Esc** while picking ends the tool.
+
+Notes:
+
+- Creator and owner come from worksharing, so they're only recorded in workshared (central) models. In other models the window says so.
+- For linked elements, ownership comes from the copy of the link Revit has loaded. Reload the link to refresh it.
+- You pick by clicking an element's surface or edge, which is how a single click reaches into linked models. Annotation such as tags and text has no surface to click, so it can't be picked.
 
 ---
 
