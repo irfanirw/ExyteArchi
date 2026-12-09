@@ -4,7 +4,7 @@
 [![Revit 2025](https://img.shields.io/badge/Revit-2025-blue)](https://www.autodesk.com/products/revit/)
 [![.NET 8.0](https://img.shields.io/badge/.NET-8.0-purple)](https://dotnet.microsoft.com/)
 
-ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** ribbon tab. They ship as one add-in, **RevCode**, which is why the files, folders and installer scripts carry that name.
+ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** ribbon tab. They ship as one add-in, `ExyteArchi.dll`. The add-in is registered in Revit as **RevCode**, which is why the manifest, install folder, project and installer scripts still carry that name.
 
 ---
 
@@ -50,7 +50,7 @@ The RevCode and gallery icons share one style: a dark editor window in the same 
 └── src/
     └── RevCode/
         ├── RevCode.sln
-        ├── RevCode.csproj         # .NET 8.0, Roslyn
+        ├── RevCode.csproj         # .NET 8.0, Roslyn; builds ExyteArchi.dll
         ├── RevCode.addin          # Revit add-in manifest
         ├── App.cs                 # Ribbon setup (ExyteArchi tab and its panels)
         ├── Commands/              # Ribbon commands
@@ -158,7 +158,7 @@ The installer copies the built DLLs into a new versioned folder and points the `
 
 ```
 %APPDATA%\Autodesk\Revit\Addins\2025\RevCode.addin                       ← manifest
-%APPDATA%\Autodesk\Revit\Addins\2025\RevCode\v1.0.0_<yyyyMMdd-HHmmss>\   ← plugin files
+%APPDATA%\Autodesk\Revit\Addins\2025\RevCode\v1.0.0_<yyyyMMdd-HHmmss>\   ← plugin files (ExyteArchi.dll and dependencies)
 ```
 
 Default script templates are seeded into `%APPDATA%\RevCode\Scripts\`.

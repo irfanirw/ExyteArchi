@@ -54,7 +54,7 @@ TROUBLESHOOTING
 ---------------
 - "Build output not found" error:
   Ensure the "bin" folder is present alongside the installer
-  and contains RevCode.dll and its dependencies.
+  and contains ExyteArchi.dll and its dependencies.
 
 - PowerShell execution policy error:
   Run the command with -ExecutionPolicy Bypass as shown above.
@@ -63,7 +63,7 @@ TROUBLESHOOTING
   Verify that RevCode.addin exists in:
     %APPDATA%\Autodesk\Revit\Addins\2025\
   and that the <Assembly> path inside it points to an existing
-  RevCode.dll under:
+  ExyteArchi.dll under:
     %APPDATA%\Autodesk\Revit\Addins\2025\RevCode\
 
 PACKAGE CONTENTS
