@@ -1,0 +1,97 @@
+<Window x:Class="RevCode.UI.Elements.CulpritWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStartupLocation="CenterOwner"
+        Title="Culprit"
+        Width="480" SizeToContent="Height" ResizeMode="NoResize">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ExyteArchi;component/UI/Sheets/SheetsTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Read-only, selectable value so IDs and names can be copied. -->
+            <Style x:Key="ValueBox" TargetType="TextBox">
+                <Setter Property="IsReadOnly" Value="True"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                <Setter Property="CaretBrush" Value="{StaticResource TextBrush}"/>
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="Margin" Value="0,0,0,10"/>
+                <Setter Property="Padding" Value="0"/>
+            </Style>
+            <Style x:Key="FieldLabel" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="Margin" Value="0,1,16,10"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Window.Style>
+        <StaticResource ResourceKey="SheetsWindow"/>
+    </Window.Style>
+
+    <StackPanel>
+        <!-- Header: which element, and which model it lives in -->
+        <Border Background="{StaticResource HeaderBrush}" Padding="16,12">
+            <StackPanel>
+                <TextBlock x:Name="ElementText" Style="{StaticResource HeaderTitle}" TextWrapping="Wrap"/>
+                <TextBlock x:Name="ModelText" Style="{StaticResource HeaderHint}"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Margin="16,14,16,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="Created by:" Style="{StaticResource FieldLabel}"/>
+            <TextBox Grid.Row="0" Grid.Column="1" x:Name="CreatedByText" Style="{StaticResource ValueBox}"/>
+
+            <TextBlock Grid.Row="1" Text="Current owner:" Style="{StaticResource FieldLabel}"/>
+            <TextBox Grid.Row="1" Grid.Column="1" x:Name="OwnerText" Style="{StaticResource ValueBox}"/>
+
+            <TextBlock Grid.Row="2" Text="Element ID:" Style="{StaticResource FieldLabel}"/>
+            <TextBox Grid.Row="2" Grid.Column="1" x:Name="ElementIdText" Style="{StaticResource ValueBox}"
+                     FontFamily="Consolas"/>
+
+            <TextBlock Grid.Row="3" x:Name="LinkedFileLabel" Text="Linked file:" Style="{StaticResource FieldLabel}"/>
+            <TextBox Grid.Row="3" Grid.Column="1" x:Name="LinkedFileText" Style="{StaticResource ValueBox}"/>
+
+            <TextBlock Grid.Row="4" Text="Last changed by:" Style="{StaticResource FieldLabel}"/>
+            <TextBox Grid.Row="4" Grid.Column="1" x:Name="LastChangedText" Style="{StaticResource ValueBox}"/>
+
+            <TextBlock Grid.Row="5" x:Name="WorksetLabel" Text="Workset:" Style="{StaticResource FieldLabel}"/>
+            <TextBox Grid.Row="5" Grid.Column="1" x:Name="WorksetText" Style="{StaticResource ValueBox}"/>
+        </Grid>
+
+        <TextBlock x:Name="NoteText" Style="{StaticResource HeaderHint}" Margin="16,0,16,12"
+                   Visibility="Collapsed"/>
+
+        <!-- Footer -->
+        <Border Background="{StaticResource HeaderBrush}" Padding="16,10">
+            <DockPanel LastChildFill="False">
+                <Button Content="Copy" Style="{StaticResource SecondaryButton}" DockPanel.Dock="Left"
+                        Click="Copy_Click" ToolTip="Copy all details to the clipboard"/>
+                <Button Content="Close" Style="{StaticResource SecondaryButton}" DockPanel.Dock="Right"
+                        IsCancel="True"/>
+                <Button Content="Pick Another" Style="{StaticResource PrimaryButton}" DockPanel.Dock="Right"
+                        Margin="0,0,8,0" IsDefault="True" Click="PickAnother_Click"
+                        ToolTip="Close this window and click another element"/>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</Window>
