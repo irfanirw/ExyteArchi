@@ -20,10 +20,11 @@ ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** r
 | **View** | <img src="src/RevCode/Resources/sectionbox32.png" width="32" height="32" alt="Section Box"> | Section Box | Opens a 3D view with a section box around the selection, including linked elements |
 | | <img src="src/RevCode/Resources/quicksectionbox16.png" width="16" height="16" alt="Quick Section Box"> | Quick Section Box | Section Box without the options dialog, using the last settings |
 | | <img src="src/RevCode/Resources/togglesectionbox16.png" width="16" height="16" alt="Toggle Section Box"> | Toggle Section Box | Switches the active 3D view between its section box and the full model |
+| | <img src="src/RevCode/Resources/zoomselected32.png" width="32" height="32" alt="Zoom Selected to Fit"> | Zoom Selected to Fit | Zooms the active view to the selected elements, including linked elements |
 | **Elements** | <img src="src/RevCode/Resources/culprit32.png" width="32" height="32" alt="Culprit"> | Culprit | Click an element to see who created it, who owns it now and its element ID, in this model or a linked model |
 | **Sheets** | <img src="src/RevCode/Resources/titleblock32.png" width="32" height="32" alt="Assign Titleblock for Sheet Set"> | Assign Titleblock for Sheet Set | Sets a title block type, and optionally its parameters, on many sheets at once |
 
-The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle), a person under a magnifying glass for Culprit, and a sheet with a title block strip.
+The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle), a dashed selection box with a magnifying glass for Zoom Selected to Fit, a person under a magnifying glass for Culprit, and a sheet with a title block strip.
 
 ---
 
@@ -105,6 +106,10 @@ The section box is one step in Undo: **Ctrl+Z** puts the 3D view back as it was,
 - A box from a section or elevation view with no far clip is made 30 ft (about 9 m) deep.
 - Picking elements in linked models works in any view where the link is visible; the elements' positions come from the link's placement, so moved and rotated links are handled.
 - Annotation (tags, text, dimensions) has no 3D extents and is ignored, apart from view markers, grids and levels.
+
+### Zoom Selected to Fit
+
+Select one or more elements, then click **Zoom Selected to Fit** (View panel). The active view zooms to fit them, with a little space around. It works in plans, sections, elevations, 3D views and sheets, with annotation, and with elements Tab-selected inside linked models.
 
 ---
 
