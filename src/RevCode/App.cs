@@ -225,6 +225,19 @@ public class App : IExternalApplication
                 ToolTip = "Switch the active 3D view between its section box and the full model",
                 Image = LoadEmbeddedImage("RevCode.Resources.togglesectionbox16.png"),
             });
+
+        viewPanel.AddItem(new PushButtonData(
+            "ExyteArchiZoomSelected",
+            "Zoom Selected\nto Fit",
+            assemblyPath,
+            "RevCode.Commands.ZoomSelectedCommand")
+        {
+            ToolTip = "Zoom the active view to the selected elements",
+            LongDescription = "Works in plans, sections, elevations, 3D views and sheets, and with elements " +
+                              "selected inside linked models (press Tab to select them).",
+            LargeImage = LoadEmbeddedImage("RevCode.Resources.zoomselected32.png"),
+            Image = LoadEmbeddedImage("RevCode.Resources.zoomselected16.png"),
+        });
     }
 
     // ── Elements panel ────────────────────────────────────────────────────────
