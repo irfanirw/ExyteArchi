@@ -58,6 +58,8 @@
     <EmbeddedResource Include="Resources\togglesectionbox16.png" />
     <EmbeddedResource Include="Resources\culprit32.png" />
     <EmbeddedResource Include="Resources\culprit16.png" />
+    <EmbeddedResource Include="Resources\zoomselected32.png" />
+    <EmbeddedResource Include="Resources\zoomselected16.png" />
   </ItemGroup>
 
   <!-- Copy .addin manifest and default sample scripts to output -->
