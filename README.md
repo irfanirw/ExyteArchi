@@ -109,7 +109,18 @@ The section box is one step in Undo: **Ctrl+Z** puts the 3D view back as it was,
 
 ### Zoom Selected to Fit
 
-Select one or more elements, then click **Zoom Selected to Fit** (View panel). The active view zooms to fit them, with a little space around. It works in plans, sections, elevations, 3D views and sheets, with annotation, and with elements Tab-selected inside linked models.
+Zooms the active view so the selected elements fill it.
+
+1. Select one element or many: click, Ctrl+click, drag a window, or press Tab to select an element inside a linked model.
+2. Click **Zoom Selected to Fit** (View panel).
+3. The view zooms and centres on everything selected, with a margin of 10% of the selection's size (at least 1 ft) so nothing sits on the edge.
+
+- **Multiple elements:** the zoom fits one box around all of them, even when they are far apart or on different levels.
+- **Host and linked together:** you can mix host elements and Tab-selected linked elements in one selection. Linked elements are placed using the link's position in the host model.
+- **Annotation:** tags, text, dimensions and other annotation are fitted to where they appear in the current view.
+- **Views:** works in plans, sections, elevations, 3D views and sheets. Schedules and browsers aren't supported.
+- **Nothing selected:** you'll see a message asking you to select something first. Views picked in the Project Browser are ignored.
+- **Read-only:** it changes only the zoom, so there's nothing to undo.
 
 ---
 
