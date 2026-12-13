@@ -23,9 +23,10 @@ ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** r
 | | <img src="src/RevCode/Resources/zoomselected32.png" width="32" height="32" alt="Zoom Selected to Fit"> | Zoom Selected to Fit | Zooms the active view to the selected elements, including linked elements |
 | **Elements** | <img src="src/RevCode/Resources/culprit32.png" width="32" height="32" alt="Culprit"> | Culprit | Click an element to see who created it, who owns it now and its element ID, in this model or a linked model |
 | | <img src="src/RevCode/Resources/columnssplitter32.png" width="32" height="32" alt="Columns Splitter"> | Columns Splitter | Splits vertical columns by levels, picked points or reference planes, with optional gaps at each cut |
+| | <img src="src/RevCode/Resources/wallssplitter32.png" width="32" height="32" alt="Walls Splitter"> | Walls Splitter | Splits walls by height at levels, picked points or reference planes, with optional gaps at each cut |
 | **Sheets** | <img src="src/RevCode/Resources/titleblock32.png" width="32" height="32" alt="Assign Titleblock for Sheet Set"> | Assign Titleblock for Sheet Set | Sets a title block type, and optionally its parameters, on many sheets at once |
 
-The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle), a dashed selection box with a magnifying glass for Zoom Selected to Fit, a person under a magnifying glass for Culprit, a column cut by a dashed line for Columns Splitter, and a sheet with a title block strip.
+The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle), a dashed selection box with a magnifying glass for Zoom Selected to Fit, a person under a magnifying glass for Culprit, a column or a wall cut by a dashed line for Columns Splitter and Walls Splitter, and a sheet with a title block strip.
 
 ---
 
@@ -59,13 +60,13 @@ The RevCode and gallery icons share one style: a dark editor window in the same 
         ├── Commands/              # Ribbon commands
         ├── Sheets/                # Title block assignment logic
         ├── ViewTools/             # Section Box logic and settings
-        ├── Elements/              # Culprit and Columns Splitter logic
+        ├── Elements/              # Culprit, Columns Splitter and Walls Splitter logic
         ├── Core/                  # ExternalEvent execution handler
         ├── Services/              # Roslyn code compiler
         ├── UI/                    # Editor and scripts gallery
         │   ├── Sheets/            # Sheets windows (pickers, parameter grid, report)
         │   ├── ViewTools/         # Section Box options window
-        │   └── Elements/          # Culprit and Columns Splitter windows
+        │   └── Elements/          # Culprit and splitter windows
         ├── Resources/             # Ribbon icons (PNG, 32 px for large buttons, 16 px for small)
         └── DefaultScripts/        # Template scripts copied to %APPDATA%\RevCode\Scripts
 ```
@@ -179,6 +180,26 @@ Columns that are skipped:
 - With **Points**, columns you didn't click are simply left as they are.
 
 Cuts are measured against the column's base and top levels and offsets. On a column attached to a floor or roof, a cut in the part beyond its base or top constraint is ignored.
+
+---
+
+## 🧱 Walls Splitter
+
+On the **ExyteArchi** tab, **Elements** panel. The same tool as Columns Splitter, for walls: it splits walls **by height**, for example a wall that runs through several floors into one wall per storey. (Revit's own Split Element tool cuts walls along their length instead.)
+
+1. Select the walls, or click **Walls Splitter** with nothing selected and pick them, then click **Finish**.
+2. Choose **Levels**, **Points** or **Reference planes**, and the gaps above and below each cut, exactly as in Columns Splitter. For a sloped reference plane, the height is measured at the middle of the wall.
+3. Click **Split** (or **Pick Points** / **Pick Planes**, then pick). The pieces are selected afterwards, and a summary lists anything skipped or worth checking.
+
+How the pieces are set up:
+
+- The original wall becomes the bottom piece; each piece above it is a copy of the wall made in place. Every piece keeps the wall's type, location line and instance parameters (including Mark, so the pieces share it).
+- At each cut, the new top and base are set on the nearest level with an offset. A wall with an unconnected height keeps its overall top.
+- **Doors, windows and openings** stay only in the piece that holds their middle. Ones above the first cut are copies in the upper pieces, so their tags (and anything else that pointed at the originals) need re-adding; the summary tells you when this happens. An insert that crosses a cut is listed so you can check it.
+- **Attached tops and bases**: the bottom piece keeps the wall's base attachment and the top piece its top attachment; the pieces in between are detached. This needs Revit 2025.2 or later; on earlier 2025 builds attached walls are skipped.
+- The whole split is one **Undo** (Ctrl+Z).
+
+Walls that are skipped: curtain walls, stacked walls, slanted or tapered walls, walls with an edited profile, walls in a group, and walls where a cut would leave a piece shorter than 10 mm. Cuts are measured against the wall's base and top constraints.
 
 ---
 
