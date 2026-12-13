@@ -273,6 +273,20 @@ public class App : IExternalApplication
             LargeImage = LoadEmbeddedImage("RevCode.Resources.columnssplitter32.png"),
             Image = LoadEmbeddedImage("RevCode.Resources.columnssplitter16.png"),
         });
+
+        elementsPanel.AddItem(new PushButtonData(
+            "ExyteArchiWallsSplitter",
+            "Walls\nSplitter",
+            assemblyPath,
+            "RevCode.Commands.WallsSplitterCommand")
+        {
+            ToolTip = "Split walls by height at levels, picked points or reference planes",
+            LongDescription = "Works on vertical basic walls. Select the walls first (or pick them when asked), choose " +
+                              "how to split them, and optionally leave a gap above and below each cut. Each piece keeps " +
+                              "the wall's type and parameters; doors and windows stay in the piece that holds them.",
+            LargeImage = LoadEmbeddedImage("RevCode.Resources.wallssplitter32.png"),
+            Image = LoadEmbeddedImage("RevCode.Resources.wallssplitter16.png"),
+        });
     }
 
     // ── Sheets panel ──────────────────────────────────────────────────────────

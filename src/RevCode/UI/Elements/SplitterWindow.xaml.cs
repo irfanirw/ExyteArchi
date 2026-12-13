@@ -3,7 +3,7 @@ using System.Windows;
 
 namespace RevCode.UI.Elements;
 
-/// <summary>A level the columns can be split at, shown as a tick box.</summary>
+/// <summary>A level the elements can be split at, shown as a tick box.</summary>
 public sealed class LevelChoice
 {
     public LevelChoice(long id, string name, string detail)
@@ -20,16 +20,18 @@ public sealed class LevelChoice
 }
 
 /// <summary>
-/// Columns Splitter options: split by levels, points or reference planes,
-/// and the gaps left above and below each cut.
+/// Columns and Walls Splitter options: split by levels, points or reference
+/// planes, and the gaps left above and below each cut.
 /// </summary>
-public partial class ColumnsSplitterWindow : Window
+public partial class SplitterWindow : Window
 {
     private readonly IReadOnlyList<LevelChoice> _levels;
     private readonly Func<string, double?> _parseLength;
+    private readonly string _plural;
 
-    internal ColumnsSplitterWindow(
-        ColumnsSplitterSettings settings,
+    internal SplitterWindow(
+        ISplitKind kind,
+        SplitterSettings settings,
         string selectionSummary,
         IReadOnlyList<LevelChoice> levels,
         bool pointsAllowed,
@@ -42,7 +44,16 @@ public partial class ColumnsSplitterWindow : Window
         _levels = levels;
         _parseLength = parseLength;
 
+        _plural = kind.Plural;
+        Title = kind.Title;
+        TitleText.Text = kind.Title;
         SelectionText.Text = selectionSummary;
+        LevelsHint.Text = $"Tick the levels below. Each one cuts every selected {kind.Singular} it passes through.";
+        PointsHint.Text = $"Next, click points on the {kind.Plural}, then Finish. Each point cuts the {kind.Singular} it's on, at that height.";
+        PlanesHint.Text = "Next, pick horizontal or sloped reference planes (in an elevation or section), then Finish. " +
+                          $"Each one cuts every selected {kind.Singular} it passes through.";
+        LevelsHeader.Text = $"Levels through the selected {kind.Plural}";
+        NoLevelsText.Text = $"No level passes through the selected {kind.Plural}. Choose Points or Reference planes instead.";
         LevelsList.ItemsSource = levels;
         NoLevelsText.Visibility = levels.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         LevelsList.Visibility = levels.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -64,7 +75,7 @@ public partial class ColumnsSplitterWindow : Window
         LowerGapBox.Text = formatLength(settings.LowerGapFeet);
     }
 
-    internal ColumnsSplitterSettings Settings { get; }
+    internal SplitterSettings Settings { get; }
 
     /// <summary>Ids of the ticked levels, when splitting by levels.</summary>
     public IReadOnlyList<long> CheckedLevelIds => _levels.Where(l => l.IsChecked).Select(l => l.Id).ToList();
@@ -104,7 +115,7 @@ public partial class ColumnsSplitterWindow : Window
         if (method == SplitMethod.Levels && !_levels.Any(l => l.IsChecked))
         {
             ShowError(_levels.Count == 0
-                ? "No level passes through the selected columns. Choose Points or Reference planes."
+                ? $"No level passes through the selected {_plural}. Choose Points or Reference planes."
                 : "Tick at least one level.");
             return;
         }
