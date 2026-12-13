@@ -9,12 +9,12 @@
     <RootNamespace>RevCode</RootNamespace>
     <AssemblyName>ExyteArchi</AssemblyName>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <Company>Exyte Design Digitalisation Initiatives</Company>
+    <Company>Design Digitalisation Initiatives</Company>
     <Authors>Irfan Irwanuddin</Authors>
     <Product>ExyteArchi</Product>
     <AssemblyTitle>ExyteArchi</AssemblyTitle>
     <Description>ExyteArchi tools for Revit</Description>
-    <Copyright>Exyte Design Digitalisation Initiatives</Copyright>
+    <Copyright>Design Digitalisation Initiatives</Copyright>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
