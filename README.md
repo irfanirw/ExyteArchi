@@ -33,9 +33,20 @@ ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** r
 | **Elements** | <img src="src/RevCode/Resources/culprit32.png" width="32" height="32" alt="Culprit"> | Culprit | Click an element to see who created it, who owns it now and its element ID, in this model or a linked model |
 | | <img src="src/RevCode/Resources/columnssplitter32.png" width="32" height="32" alt="Columns Splitter"> | Columns Splitter | Splits vertical columns by levels, picked points or reference planes, with optional gaps at each cut |
 | | <img src="src/RevCode/Resources/wallssplitter32.png" width="32" height="32" alt="Walls Splitter"> | Walls Splitter | Splits walls by height at levels, picked points or reference planes, with optional gaps at each cut |
+| | <img src="src/RevCode/Resources/selectionfilter32.png" width="32" height="32" alt="Selection Filter"> | Selection Filter ▾ | Pulldown with the ten selection tools below |
+| | <img src="src/RevCode/Resources/selfilter16.png" width="16" height="16" alt="Filter Selection"> | &nbsp;&nbsp;↳ Filter Selection | Keeps the elements you tick in a category ▸ family ▸ type tree |
+| | <img src="src/RevCode/Resources/selparams16.png" width="16" height="16" alt="Filter by Parameters"> | &nbsp;&nbsp;↳ Filter by Parameters | Selects elements by their instance parameter values |
+| | <img src="src/RevCode/Resources/selwarnings16.png" width="16" height="16" alt="Filter by Warnings"> | &nbsp;&nbsp;↳ Filter by Warnings | Groups elements by warning and selects the ones you tick |
+| | <img src="src/RevCode/Resources/selexpand16.png" width="16" height="16" alt="Expand Selection"> | &nbsp;&nbsp;↳ Expand Selection | Adds related elements: same category, family, type or workset, host, hosted, nested, joined and more |
+| | <img src="src/RevCode/Resources/selexpandlast16.png" width="16" height="16" alt="Expand (Last Settings)"> | &nbsp;&nbsp;↳ Expand (Last Settings) | Expands again with the last options, no dialog |
+| | <img src="src/RevCode/Resources/selprefilter16.png" width="16" height="16" alt="Pre-Filter Select"> | &nbsp;&nbsp;↳ Pre-Filter Select | Choose categories, then pick or drag: only those categories are selected |
+| | <img src="src/RevCode/Resources/selsave16.png" width="16" height="16" alt="Save Selection"> | &nbsp;&nbsp;↳ Save Selection | Remembers the selection for this model, across sessions |
+| | <img src="src/RevCode/Resources/seladd16.png" width="16" height="16" alt="Add to Saved Selection"> | &nbsp;&nbsp;↳ Add to Saved Selection | Adds the selection to the saved one (Shift+click removes) |
+| | <img src="src/RevCode/Resources/selremove16.png" width="16" height="16" alt="Remove from Saved Selection"> | &nbsp;&nbsp;↳ Remove from Saved Selection | Takes the selection out of the saved one |
+| | <img src="src/RevCode/Resources/selrestore16.png" width="16" height="16" alt="Restore Selection"> | &nbsp;&nbsp;↳ Restore Selection | Selects the saved selection again |
 | **Sheets** | <img src="src/RevCode/Resources/titleblock32.png" width="32" height="32" alt="Assign Titleblock for Sheet Set"> | Assign Titleblock for Sheet Set | Sets a title block type, and optionally its parameters, on many sheets at once |
 
-The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle), a dashed selection box with a magnifying glass for Zoom Selected to Fit, a grey funnel with a blue symbol for each Filter Manager tool, a person under a magnifying glass for Culprit, a column or a wall cut by a dashed line for Columns Splitter and Walls Splitter, and a sheet with a title block strip.
+The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle), a dashed selection box with a magnifying glass for Zoom Selected to Fit, a grey funnel with a blue symbol for each Filter Manager tool, a person under a magnifying glass for Culprit, a column or a wall cut by a dashed line for Columns Splitter and Walls Splitter, a selection box and cursor with a blue symbol for each Selection Filter tool, and a sheet with a title block strip.
 
 ---
 
@@ -70,6 +81,7 @@ The RevCode and gallery icons share one style: a dark editor window in the same 
         ├── Sheets/                # Title block assignment logic
         ├── ViewTools/             # Section Box logic and settings
         ├── Elements/              # Culprit, Columns Splitter and Walls Splitter logic
+        ├── Selection/             # Selection Filter trees, Expand Selection and saved selections
         ├── Filters/               # Filter Manager helpers and Quick Filters model
         ├── Core/                  # ExternalEvent execution handler
         ├── Services/              # Roslyn code compiler
@@ -77,6 +89,7 @@ The RevCode and gallery icons share one style: a dark editor window in the same 
         │   ├── Sheets/            # Sheets windows (pickers, parameter grid, report)
         │   ├── ViewTools/         # Section Box options window
         │   ├── Elements/          # Culprit and splitter windows
+        │   ├── Selection/         # Selection Filter tree and Expand Selection windows
         │   └── Filters/           # Filter Manager windows
         ├── Resources/             # Ribbon icons (PNG, 32 px for large buttons, 16 px for small)
         └── DefaultScripts/        # Template scripts copied to %APPDATA%\RevCode\Scripts
@@ -211,6 +224,66 @@ How the pieces are set up:
 - The whole split is one **Undo** (Ctrl+Z).
 
 Walls that are skipped: curtain walls, stacked walls, slanted or tapered walls, walls with an edited profile, walls in a group, and walls where a cut would leave a piece shorter than 10 mm. Cuts are measured against the wall's base and top constraints.
+
+---
+
+## 🎯 Selection Filter
+
+On the **ExyteArchi** tab, **Elements** panel, click the **Selection Filter** arrow to open its ten tools. They only change what is selected, never the model, so there is nothing to undo.
+
+### <img src="src/RevCode/Resources/selfilter32.png" width="24" height="24" alt=""> Filter Selection
+
+Like Revit's own **Filter**, but down to the single element.
+
+1. Select elements (a window selection is fine). With nothing selected, the elements in the active view are listed.
+2. The window shows them as a tree: **category ▸ family ▸ type ▸ element** (name and element ID), with a count on each row.
+3. Untick what you don't want. Ticking a row ticks everything under it. Use the search box to show only matching rows, and **All**, **None** and **Invert** to tick quickly (All and None act on the rows shown).
+4. Click **Select**. Tick **Zoom to the result** to zoom to the elements as well.
+
+### <img src="src/RevCode/Resources/selparams32.png" width="24" height="24" alt=""> Filter by Parameters
+
+1. Select elements (or none, for the active view's elements).
+2. The tree lists each **instance parameter**, as the Properties palette shows it, then each **value** it has, then the elements with that value. Each parameter row says how many different values there are.
+3. Nothing is ticked at first: tick the values you want (for example *Comments ▸ Demolish*, or *Level ▸ Level 2*), then click **Select**. An element ticked under any value is selected.
+
+### <img src="src/RevCode/Resources/selwarnings32.png" width="24" height="24" alt=""> Filter by Warnings
+
+- **With elements selected**, the selected elements that have warnings are grouped by warning; the ones without warnings are left out. Everything starts ticked.
+- **With nothing selected**, every warning in the model that names elements is listed, most frequent first. Nothing starts ticked.
+
+Each group shows how many warnings it holds, and each element row shows *category: family: type [ID]*. Tick what you want and click **Select**.
+
+### <img src="src/RevCode/Resources/selexpand32.png" width="24" height="24" alt=""> Expand Selection
+
+Grows the selection with related elements. Select some elements (or pick them when asked), then choose:
+
+| Option | Adds |
+|---|---|
+| Same category / family / type | Elements of the same category, family or type as any selected element |
+| Same workset | Model elements on the same worksets (workshared models only) |
+| Host of elements | The wall, floor, roof, ceiling or face hosting a selected door, window, fixture or opening |
+| Hosted elements | Doors, windows, openings and other elements hosted by the selected elements |
+| Nested elements | Shared nested family instances inside the selected instances, at every depth |
+| Supercomponent | The family instance a selected nested instance belongs to |
+| Joined elements | Elements geometry-joined to the selection, and walls joined at their ends |
+| Dependent elements | Elements Revit would delete with the selection, such as tags and hosted elements |
+| Intersecting elements | Elements whose solid geometry overlaps the selection (can be slow in large models) |
+
+**Look in** the active view or the whole model, **then** add the elements to the selection or select only them. Related elements outside the active view are left out unless you choose the whole model; a note says how many.
+
+The options are remembered. **Expand (Last Settings)**, or **Shift+click** on Expand Selection, runs again with them and no dialog.
+
+### <img src="src/RevCode/Resources/selprefilter32.png" width="24" height="24" alt=""> Pre-Filter Select
+
+Choose the categories first, then select. Tick categories (those in the active view are listed, with counts; use **Show:** for model or annotation categories), click **Select in view**, then click elements or drag a window. Only elements of the ticked categories are taken. Click **Finish** on the Options Bar. The categories you ticked are remembered until Revit closes.
+
+### <img src="src/RevCode/Resources/selsave32.png" width="24" height="24" alt=""> Saved selection
+
+One saved selection per model, kept in `%APPDATA%\RevCode\SavedSelections.json` so it survives closing Revit. It is stored by element unique ID, under the model's path (the central model's path for workshared models).
+
+- **Save Selection** replaces the saved selection with the current one.
+- **Add to Saved Selection** adds the current selection. **Shift+click** removes it instead, the same as **Remove from Saved Selection**.
+- **Restore Selection** selects the saved elements again. Elements deleted since are skipped, and you're told how many.
 
 ---
 
