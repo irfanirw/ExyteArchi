@@ -372,61 +372,148 @@ Walls that are skipped: curtain walls, stacked walls, slanted or tapered walls, 
 
 ## 🎯 Selection Filter
 
-On the **ExyteArchi** tab, **Elements** panel, click the **Selection Filter** arrow to open its ten tools. They only change what is selected, never the model, so there is nothing to undo.
+On the **ExyteArchi** tab, **Elements** panel, click the **Selection Filter** arrow to open its ten tools. They help you build a selection: narrow it down, grow it, pick only certain categories, and keep it for later.
+
+| | Tool | Use it to |
+|:---:|---|---|
+| <img src="src/RevCode/Resources/selfilter16.png" width="16" height="16" alt=""> | **Filter Selection** | Keep only the elements you tick in a category ▸ family ▸ type ▸ element tree |
+| <img src="src/RevCode/Resources/selparams16.png" width="16" height="16" alt=""> | **Filter by Parameters** | Select elements by their instance parameter values |
+| <img src="src/RevCode/Resources/selwarnings16.png" width="16" height="16" alt=""> | **Filter by Warnings** | Find and select the elements behind the model's warnings |
+| <img src="src/RevCode/Resources/selexpand16.png" width="16" height="16" alt=""> | **Expand Selection** | Add related elements: same category, family, type or workset, host, hosted, nested, joined and more |
+| <img src="src/RevCode/Resources/selexpandlast16.png" width="16" height="16" alt=""> | **Expand (Last Settings)** | Expand again with the options you used last, without the dialog |
+| <img src="src/RevCode/Resources/selprefilter16.png" width="16" height="16" alt=""> | **Pre-Filter Select** | Choose categories first, then click or drag: only those categories are selected |
+| <img src="src/RevCode/Resources/selsave16.png" width="16" height="16" alt=""> | **Save Selection** | Remember the current selection for this model |
+| <img src="src/RevCode/Resources/seladd16.png" width="16" height="16" alt=""> | **Add to Saved Selection** | Add the current selection to the saved one (Shift+click removes instead) |
+| <img src="src/RevCode/Resources/selremove16.png" width="16" height="16" alt=""> | **Remove from Saved Selection** | Take the current selection out of the saved one |
+| <img src="src/RevCode/Resources/selrestore16.png" width="16" height="16" alt=""> | **Restore Selection** | Select the saved elements again, even after closing Revit |
+
+Good to know before you start:
+
+- **Nothing is changed in the model.** The tools only change what is selected, so there is nothing to undo. Press **Esc** to clear a selection you don't want.
+- **Nothing selected?** Filter Selection and Filter by Parameters then list the elements in the active view, and Filter by Warnings lists every warning in the model. Expand Selection asks you to pick elements first.
+- **Elements in this model only.** Elements inside linked models aren't listed or selected.
+- The tools work in any view that shows elements: plans, sections, elevations and 3D views. Views that can't list their elements show a message instead.
+
+### The selection tree
+
+Filter Selection, Filter by Parameters and Filter by Warnings share one window: a tree of tick boxes.
+
+- **Tick a row** to tick everything under it. A row whose contents are only partly ticked shows a filled box.
+- **Search box:** type to show only rows whose name contains the text. The rows above and below a match stay visible, and groups with matches open.
+- **Expand all** / **Collapse all** open or close every group.
+- **All** / **None** tick or untick the rows the search is showing, so you can search for something and tick just those. **Invert** swaps ticked and unticked elements across the whole tree.
+- The footer counts the ticked elements (*12 of 340 element(s) ticked*). **Select** is greyed out until at least one is ticked.
+- Tick **Zoom to the result** to zoom the view to the elements once they are selected.
+- Click **Select** to replace the selection with the ticked elements, or **Cancel** to leave it as it was.
 
 ### <img src="src/RevCode/Resources/selfilter32.png" width="24" height="24" alt=""> Filter Selection
 
-Like Revit's own **Filter**, but down to the single element.
+Like Revit's own **Filter** button, but it goes down to single elements and lets you tick families and types, not just categories.
 
-1. Select elements (a window selection is fine). With nothing selected, the elements in the active view are listed.
-2. The window shows them as a tree: **category ▸ family ▸ type ▸ element** (name and element ID), with a count on each row.
-3. Untick what you don't want. Ticking a row ticks everything under it. Use the search box to show only matching rows, and **All**, **None** and **Invert** to tick quickly (All and None act on the rows shown).
-4. Click **Select**. Tick **Zoom to the result** to zoom to the elements as well.
+1. Select elements, for example with a window around part of a floor plan. Or select nothing to work with everything in the active view.
+2. Click **Filter Selection**. The tree lists **category ▸ family ▸ type ▸ element**, with a count on each group. Element rows show the element's name and ID, for example *Single-Flush  [384512]*.
+3. Everything starts ticked. Untick what you don't want: a whole category, one family, one type, or single elements.
+4. Click **Select**.
+
+> **Example:** window-select a floor, untick every category except **Doors**, then under **Doors** untick the types you don't need. Only the remaining doors stay selected.
 
 ### <img src="src/RevCode/Resources/selparams32.png" width="24" height="24" alt=""> Filter by Parameters
 
-1. Select elements (or none, for the active view's elements).
-2. The tree lists each **instance parameter**, as the Properties palette shows it, then each **value** it has, then the elements with that value. Each parameter row says how many different values there are.
-3. Nothing is ticked at first: tick the values you want (for example *Comments ▸ Demolish*, or *Level ▸ Level 2*), then click **Select**. An element ticked under any value is selected.
+Selects elements by the values in their Properties palette.
+
+1. Select elements, or nothing to work with everything in the active view.
+2. Click **Filter by Parameters**. The tree lists every **instance parameter** the elements have, then each **value** it takes, then the elements with that value (with their category). Each parameter row says how many values it has, or *same value* when they all match. Empty parameters are grouped as *(empty)*.
+3. Nothing is ticked at first. Use the search box to find a parameter, open it and tick the values you want.
+4. Click **Select**.
+
+If you tick values under more than one parameter, an element ticked in any of them is selected (*or*, not *and*). To narrow down by two parameters, run the tool twice: select by the first, then run it again on the result.
+
+> **Example:** select a 3D view's worth of elements, search for *Comments*, tick *Demolish*, and click **Select** to get everything marked for demolition.
+
+Type parameters aren't listed; use **Filter Selection** to choose by type.
 
 ### <img src="src/RevCode/Resources/selwarnings32.png" width="24" height="24" alt=""> Filter by Warnings
 
-- **With elements selected**, the selected elements that have warnings are grouped by warning; the ones without warnings are left out. Everything starts ticked.
-- **With nothing selected**, every warning in the model that names elements is listed, most frequent first. Nothing starts ticked.
+Finds the elements behind the model's warnings (the ones in **Manage ▸ Review Warnings**).
 
-Each group shows how many warnings it holds, and each element row shows *category: family: type [ID]*. Tick what you want and click **Select**.
+- **With elements selected**, the selected elements that have warnings are grouped by warning; elements without warnings are left out. Everything starts ticked, so **Select** keeps just the warned elements.
+- **With nothing selected**, every warning in the model that names elements is listed. Nothing starts ticked: tick a warning to select all its elements.
+
+Warnings with the same text are grouped, the most frequent first, and each group says how many warnings it holds. Element rows read *category: family: type  [ID]*. A warning's elements include both the elements it is about and any others it names (for example both overlapping walls).
+
+> **Example:** with nothing selected, tick *Highlighted walls overlap…*, tick **Zoom to the result**, and click **Select** to go straight to the overlapping walls.
 
 ### <img src="src/RevCode/Resources/selexpand32.png" width="24" height="24" alt=""> Expand Selection
 
-Grows the selection with related elements. Select some elements (or pick them when asked), then choose:
+Grows the selection with elements related to it.
+
+1. Select one or more elements. If nothing is selected, you are asked to pick some; click **Finish** on the Options Bar when done.
+2. Click **Expand Selection** and tick one or more options:
 
 | Option | Adds |
 |---|---|
-| Same category / family / type | Elements of the same category, family or type as any selected element |
-| Same workset | Model elements on the same worksets (workshared models only) |
-| Host of elements | The wall, floor, roof, ceiling or face hosting a selected door, window, fixture or opening |
+| Same category | Elements of the same category as any selected element |
+| Same family | Elements of the same family, loadable or system (for example all *Basic Wall* walls) |
+| Same type | Elements of the same type as any selected element |
+| Same workset | Model elements on the same worksets (workshared models only; otherwise greyed out) |
+| Host of elements | The wall, floor, roof, ceiling or face that hosts a selected door, window, fixture or opening |
 | Hosted elements | Doors, windows, openings and other elements hosted by the selected elements |
 | Nested elements | Shared nested family instances inside the selected instances, at every depth |
-| Supercomponent | The family instance a selected nested instance belongs to |
-| Joined elements | Elements geometry-joined to the selection, and walls joined at their ends |
-| Dependent elements | Elements Revit would delete with the selection, such as tags and hosted elements |
-| Intersecting elements | Elements whose solid geometry overlaps the selection (can be slow in large models) |
+| Supercomponent | The family instance that a selected nested instance belongs to, up to the top |
+| Joined elements | Elements geometry-joined to the selection (Join Geometry), and walls joined at their ends |
+| Dependent elements | Elements Revit would delete along with the selection, such as tags and hosted elements |
+| Intersecting elements | Elements whose solid geometry overlaps the selection. Can be slow in large models. |
 
-**Look in** the active view or the whole model, **then** add the elements to the selection or select only them. Related elements outside the active view are left out unless you choose the whole model; a note says how many.
+3. Choose where to **Look in**:
+   - **The active view:** only elements shown in the view.
+   - **The whole model:** everywhere, including elements in no open view.
+4. Choose what to do **Then**:
+   - **Add them to the selection:** the selection grows.
+   - **Select only them:** the found elements replace the selection, without the original elements.
+5. Click **Expand**.
 
-The options are remembered. **Expand (Last Settings)**, or **Shift+click** on Expand Selection, runs again with them and no dialog.
+With several options ticked, elements found by any of them are added. If nothing is found, a message says so and the selection is unchanged. A short note appears when something was left out. For example, related elements outside the active view are counted, so you know to try **The whole model**. Selected elements with no solid geometry are skipped for *Intersecting* and counted too.
+
+Your choices are saved in `%APPDATA%\RevCode\ExpandSelection.json`. The first time, the default is *Same type*, in the active view, added to the selection.
+
+### <img src="src/RevCode/Resources/selexpandlast32.png" width="24" height="24" alt=""> Expand (Last Settings)
+
+Runs Expand Selection straight away with the options you used last, without the dialog. **Shift+click** on **Expand Selection** does the same.
+
+> **Example:** set Expand Selection to *Hosted elements*, in the active view, added to the selection. From then on, select a wall and click **Expand (Last Settings)** to add its doors and windows.
 
 ### <img src="src/RevCode/Resources/selprefilter32.png" width="24" height="24" alt=""> Pre-Filter Select
 
-Choose the categories first, then select. Tick categories (those in the active view are listed, with counts; use **Show:** for model or annotation categories), click **Select in view**, then click elements or drag a window. Only elements of the ticked categories are taken. Click **Finish** on the Options Bar. The categories you ticked are remembered until Revit closes.
+Choose the categories first, then select in the view. Elements of other categories can't be picked, so a window across a busy plan takes only what you want.
+
+1. Click **Pre-Filter Select**. The categories in the active view are listed with how many elements each has there.
+2. Tick the categories. Use **Show:** to list only model categories or only annotation and other categories, and the search box to find one.
+3. Click **Select in view**.
+4. Click elements, or drag a window around them.
+5. Click **Finish** on the Options Bar. The picked elements replace the selection.
+
+The categories you ticked are ticked again next time, until Revit closes.
+
+> **Example:** tick only **Room Tags** and **Rooms**, then drag a window across the whole plan to select just the rooms and their tags.
 
 ### <img src="src/RevCode/Resources/selsave32.png" width="24" height="24" alt=""> Saved selection
 
-One saved selection per model, kept in `%APPDATA%\RevCode\SavedSelections.json` so it survives closing Revit. It is stored by element unique ID, under the model's path (the central model's path for workshared models).
+Each model has one saved selection that you can come back to. It survives closing the model and Revit.
 
-- **Save Selection** replaces the saved selection with the current one.
-- **Add to Saved Selection** adds the current selection. **Shift+click** removes it instead, the same as **Remove from Saved Selection**.
-- **Restore Selection** selects the saved elements again. Elements deleted since are skipped, and you're told how many.
+| | Tool | What happens |
+|:---:|---|---|
+| <img src="src/RevCode/Resources/selsave16.png" width="16" height="16" alt=""> | **Save Selection** | The saved selection becomes exactly the current selection |
+| <img src="src/RevCode/Resources/seladd16.png" width="16" height="16" alt=""> | **Add to Saved Selection** | The current selection is added to it. **Shift+click** removes it instead |
+| <img src="src/RevCode/Resources/selremove16.png" width="16" height="16" alt=""> | **Remove from Saved Selection** | The current selection is taken out of it |
+| <img src="src/RevCode/Resources/selrestore16.png" width="16" height="16" alt=""> | **Restore Selection** | The saved elements are selected again |
+
+- Save, Add and Remove need a selection, and confirm how many elements the saved selection now holds.
+- Restore replaces the current selection. Elements deleted since they were saved are skipped, and a message says how many.
+- The saved selection is stored in `%APPDATA%\RevCode\SavedSelections.json`, under the model's file path. For a workshared model the central model's path is used, so every local copy shares one saved selection on your PC. A model that has never been saved is stored under its title.
+- Elements are stored by their unique ID, which doesn't change when the model is saved, synchronised or reopened.
+- The file is per Windows user, so saved selections aren't shared with other people.
+
+> **Example:** save the furniture you are working on, use other tools that change the selection, then click **Restore Selection** to get back to it.
 
 ---
 
