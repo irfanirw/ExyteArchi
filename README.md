@@ -293,9 +293,27 @@ Used by **Edit Overrides…** in Find Filters and Filter Targets. With several r
 
 ---
 
-## 🔍 Culprit
+## 🧩 Elements Panel
 
-On the **ExyteArchi** tab, **Elements** panel.
+On the **ExyteArchi** tab, the **Elements** panel holds the tools for working with elements: finding out who made them, splitting columns and walls by height, and building selections.
+
+| | Button | Use it to |
+|:---:|---|---|
+| <img src="src/RevCode/Resources/culprit32.png" width="24" height="24" alt=""> | **Culprit** | Click an element to see who created it, who owns it now and its element ID, in this model or a linked model |
+| <img src="src/RevCode/Resources/columnssplitter32.png" width="24" height="24" alt=""> | **Columns Splitter** | Split vertical columns at levels, picked points or reference planes, with optional gaps at each cut |
+| <img src="src/RevCode/Resources/wallssplitter32.png" width="24" height="24" alt=""> | **Walls Splitter** | Split walls by height in the same way, keeping doors and windows in the right piece |
+| <img src="src/RevCode/Resources/selectionfilter32.png" width="24" height="24" alt=""> | **Selection Filter ▾** | Filter, expand, pre-filter, save and restore selections (ten tools) |
+
+Which tools change the model:
+
+- **Columns Splitter** and **Walls Splitter** change the model. Each run is one step in Undo, so **Ctrl+Z** reverses the whole split.
+- **Culprit** and the **Selection Filter** tools only read the model or change what is selected, so there is nothing to undo.
+
+Culprit also works on elements inside linked models. The splitters and Selection Filter work on elements in this model only.
+
+### 🔍 Culprit
+
+Shows who created an element and who is working on it now.
 
 1. Click **Culprit**.
 2. Click an element in the view. Elements inside linked models can be clicked directly; no Tab needed.
@@ -314,11 +332,9 @@ Notes:
 - For linked elements, ownership comes from the copy of the link Revit has loaded. Reload the link to refresh it.
 - You pick by clicking an element's surface or edge, which is how a single click reaches into linked models. Annotation such as tags and text has no surface to click, so it can't be picked.
 
----
+### ✂️ Columns Splitter
 
-## ✂️ Columns Splitter
-
-On the **ExyteArchi** tab, **Elements** panel. Splits vertical architectural and structural columns into pieces, the way you would by hand with Revit's Split Element tool, but for many columns and cuts at once.
+Splits vertical architectural and structural columns into pieces, the way you would by hand with Revit's Split Element tool, but for many columns and cuts at once.
 
 1. Select the columns to split. Other selected elements are ignored. If nothing is selected, Revit asks you to pick columns; click **Finish** when done.
 2. Click **Columns Splitter** and choose how to split:
@@ -334,7 +350,7 @@ On the **ExyteArchi** tab, **Elements** panel. Splits vertical architectural and
 
 How the pieces are set up:
 
-- Each cut uses Revit's own column split, so every piece keeps the column's type, instance parameters (Mark, Comments and so on).
+- Each cut uses Revit's own column split, so every piece keeps the column's type and instance parameters (Mark, Comments and so on).
 - At each cut, the new ends are set on the nearest level with an offset. A cut at a level with no gap gives a clean "Level 2, offset 0".
 - The tool doesn't change the column's original base and top.
 - The whole split is one **Undo** (Ctrl+Z).
@@ -348,11 +364,9 @@ Columns that are skipped:
 
 Cuts are measured against the column's base and top levels and offsets. On a column attached to a floor or roof, a cut in the part beyond its base or top constraint is ignored.
 
----
+### 🧱 Walls Splitter
 
-## 🧱 Walls Splitter
-
-On the **ExyteArchi** tab, **Elements** panel. The same tool as Columns Splitter, for walls: it splits walls **by height**, for example a wall that runs through several floors into one wall per storey. (Revit's own Split Element tool cuts walls along their length instead.)
+The same tool as Columns Splitter, for walls: it splits walls **by height**, for example a wall that runs through several floors into one wall per storey. (Revit's own Split Element tool cuts walls along their length instead.)
 
 1. Select the walls, or click **Walls Splitter** with nothing selected and pick them, then click **Finish**.
 2. Choose **Levels**, **Points** or **Reference planes**, and the gaps above and below each cut, exactly as in Columns Splitter. For a sloped reference plane, the height is measured at the middle of the wall.
@@ -368,11 +382,9 @@ How the pieces are set up:
 
 Walls that are skipped: curtain walls, stacked walls, slanted or tapered walls, walls with an edited profile, walls in a group, and walls where a cut would leave a piece shorter than 10 mm. Cuts are measured against the wall's base and top constraints.
 
----
+### 🎯 Selection Filter
 
-## 🎯 Selection Filter
-
-On the **ExyteArchi** tab, **Elements** panel, click the **Selection Filter** arrow to open its ten tools. They help you build a selection: narrow it down, grow it, pick only certain categories, and keep it for later.
+Click the **Selection Filter** arrow to open its ten tools. They help you build a selection: narrow it down, grow it, pick only certain categories, and keep it for later.
 
 | | Tool | Use it to |
 |:---:|---|---|
@@ -394,7 +406,7 @@ Good to know before you start:
 - **Elements in this model only.** Elements inside linked models aren't listed or selected.
 - The tools work in any view that shows elements: plans, sections, elevations and 3D views. Views that can't list their elements show a message instead.
 
-### The selection tree
+#### The selection tree
 
 Filter Selection, Filter by Parameters and Filter by Warnings share one window: a tree of tick boxes.
 
@@ -406,7 +418,7 @@ Filter Selection, Filter by Parameters and Filter by Warnings share one window: 
 - Tick **Zoom to the result** to zoom the view to the elements once they are selected.
 - Click **Select** to replace the selection with the ticked elements, or **Cancel** to leave it as it was.
 
-### <img src="src/RevCode/Resources/selfilter32.png" width="24" height="24" alt=""> Filter Selection
+#### <img src="src/RevCode/Resources/selfilter32.png" width="24" height="24" alt=""> Filter Selection
 
 Like Revit's own **Filter** button, but it goes down to single elements and lets you tick families and types, not just categories.
 
@@ -417,7 +429,7 @@ Like Revit's own **Filter** button, but it goes down to single elements and lets
 
 > **Example:** window-select a floor, untick every category except **Doors**, then under **Doors** untick the types you don't need. Only the remaining doors stay selected.
 
-### <img src="src/RevCode/Resources/selparams32.png" width="24" height="24" alt=""> Filter by Parameters
+#### <img src="src/RevCode/Resources/selparams32.png" width="24" height="24" alt=""> Filter by Parameters
 
 Selects elements by the values in their Properties palette.
 
@@ -432,7 +444,7 @@ If you tick values under more than one parameter, an element ticked in any of th
 
 Type parameters aren't listed; use **Filter Selection** to choose by type.
 
-### <img src="src/RevCode/Resources/selwarnings32.png" width="24" height="24" alt=""> Filter by Warnings
+#### <img src="src/RevCode/Resources/selwarnings32.png" width="24" height="24" alt=""> Filter by Warnings
 
 Finds the elements behind the model's warnings (the ones in **Manage ▸ Review Warnings**).
 
@@ -443,7 +455,7 @@ Warnings with the same text are grouped, the most frequent first, and each group
 
 > **Example:** with nothing selected, tick *Highlighted walls overlap…*, tick **Zoom to the result**, and click **Select** to go straight to the overlapping walls.
 
-### <img src="src/RevCode/Resources/selexpand32.png" width="24" height="24" alt=""> Expand Selection
+#### <img src="src/RevCode/Resources/selexpand32.png" width="24" height="24" alt=""> Expand Selection
 
 Grows the selection with elements related to it.
 
@@ -476,13 +488,13 @@ With several options ticked, elements found by any of them are added. If nothing
 
 Your choices are saved in `%APPDATA%\RevCode\ExpandSelection.json`. The first time, the default is *Same type*, in the active view, added to the selection.
 
-### <img src="src/RevCode/Resources/selexpandlast32.png" width="24" height="24" alt=""> Expand (Last Settings)
+#### <img src="src/RevCode/Resources/selexpandlast32.png" width="24" height="24" alt=""> Expand (Last Settings)
 
 Runs Expand Selection straight away with the options you used last, without the dialog. **Shift+click** on **Expand Selection** does the same.
 
 > **Example:** set Expand Selection to *Hosted elements*, in the active view, added to the selection. From then on, select a wall and click **Expand (Last Settings)** to add its doors and windows.
 
-### <img src="src/RevCode/Resources/selprefilter32.png" width="24" height="24" alt=""> Pre-Filter Select
+#### <img src="src/RevCode/Resources/selprefilter32.png" width="24" height="24" alt=""> Pre-Filter Select
 
 Choose the categories first, then select in the view. Elements of other categories can't be picked, so a window across a busy plan takes only what you want.
 
@@ -496,7 +508,7 @@ The categories you ticked are ticked again next time, until Revit closes.
 
 > **Example:** tick only **Room Tags** and **Rooms**, then drag a window across the whole plan to select just the rooms and their tags.
 
-### <img src="src/RevCode/Resources/selsave32.png" width="24" height="24" alt=""> Saved selection
+#### <img src="src/RevCode/Resources/selsave32.png" width="24" height="24" alt=""> Saved selection
 
 Each model has one saved selection that you can come back to. It survives closing the model and Revit.
 
