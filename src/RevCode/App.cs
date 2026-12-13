@@ -326,6 +326,62 @@ public class App : IExternalApplication
             LargeImage = LoadEmbeddedImage("RevCode.Resources.wallssplitter32.png"),
             Image = LoadEmbeddedImage("RevCode.Resources.wallssplitter16.png"),
         });
+
+        // Selection Filter: one pulldown with the selection tools. A null row is a separator.
+        if (elementsPanel.AddItem(new PulldownButtonData("ExyteArchiSelectionFilter", "Selection\nFilter")
+            {
+                ToolTip = "Filter, expand, pre-filter, save and restore selections",
+                LongDescription = "Filter the selection by category, family and type, by parameter values or by warnings; " +
+                                  "expand it to related elements; pick only chosen categories; and keep a saved selection " +
+                                  "per model that you can restore later.",
+                LargeImage = LoadEmbeddedImage("RevCode.Resources.selectionfilter32.png"),
+                Image = LoadEmbeddedImage("RevCode.Resources.selectionfilter16.png"),
+            }) is PulldownButton selectionMenu)
+        {
+            (string Name, string Text, string Command, string Icon, string Tip)?[] tools =
+            [
+                ("FilterSelection", "Filter Selection", "FilterSelectionCommand", "selfilter",
+                    "Keep only the elements you tick in a tree of the selection by category, family and type " +
+                    "(with nothing selected, the active view's elements are listed)"),
+                ("FilterByParameters", "Filter by Parameters", "FilterByParametersCommand", "selparams",
+                    "Select elements of the selection by their instance parameter values, as shown in the Properties palette"),
+                ("FilterByWarnings", "Filter by Warnings", "FilterByWarningsCommand", "selwarnings",
+                    "Group the selection by warning and keep the elements that have the warnings you tick " +
+                    "(with nothing selected, every warning in the model is listed)"),
+                null,
+                ("ExpandSelection", "Expand Selection", "ExpandSelectionCommand", "selexpand",
+                    "Add elements related to the selection: same category, family, type or workset; host, hosted, nested, " +
+                    "joined, supercomponent, dependent or intersecting. Shift+click to reuse the last settings."),
+                ("ExpandSelectionLast", "Expand (Last Settings)", "ExpandSelectionLastCommand", "selexpandlast",
+                    "Expand the selection again with the options you chose last time, without the dialog"),
+                ("PreFilterSelect", "Pre-Filter Select", "PreFilterSelectCommand", "selprefilter",
+                    "Choose categories first, then click or drag a window in the view: only those categories are selected"),
+                null,
+                ("SaveSelection", "Save Selection", "SaveSelectionCommand", "selsave",
+                    "Remember the current selection for this model, even after closing Revit"),
+                ("AddToSavedSelection", "Add to Saved Selection", "AddToSavedSelectionCommand", "seladd",
+                    "Add the current selection to the saved one. Shift+click to remove it instead."),
+                ("RemoveFromSavedSelection", "Remove from Saved Selection", "RemoveFromSavedSelectionCommand", "selremove",
+                    "Take the current selection out of the saved one"),
+                ("RestoreSelection", "Restore Selection", "RestoreSelectionCommand", "selrestore",
+                    "Select this model's saved selection again"),
+            ];
+            foreach (var entry in tools)
+            {
+                if (entry is not { } tool)
+                {
+                    selectionMenu.AddSeparator();
+                    continue;
+                }
+                selectionMenu.AddPushButton(new PushButtonData(
+                    "ExyteArchi" + tool.Name, tool.Text, assemblyPath, "RevCode.Commands." + tool.Command)
+                {
+                    ToolTip = tool.Tip,
+                    LargeImage = LoadEmbeddedImage($"RevCode.Resources.{tool.Icon}32.png"),
+                    Image = LoadEmbeddedImage($"RevCode.Resources.{tool.Icon}16.png"),
+                });
+            }
+        }
     }
 
     // ── Sheets panel ──────────────────────────────────────────────────────────
