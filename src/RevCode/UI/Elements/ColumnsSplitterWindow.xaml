@@ -1,0 +1,119 @@
+<Window x:Class="RevCode.UI.Elements.ColumnsSplitterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStartupLocation="CenterOwner"
+        Title="Columns Splitter"
+        Width="480" SizeToContent="Height" ResizeMode="NoResize">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ExyteArchi;component/UI/Sheets/SheetsTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="MethodHint" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+                <Setter Property="FontSize" Value="11"/>
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Setter Property="Margin" Value="20,0,0,8"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Window.Style>
+        <StaticResource ResourceKey="SheetsWindow"/>
+    </Window.Style>
+
+    <StackPanel>
+        <!-- Header -->
+        <Border Background="{StaticResource HeaderBrush}" Padding="16,12">
+            <StackPanel>
+                <TextBlock Text="Columns Splitter" Style="{StaticResource HeaderTitle}"/>
+                <TextBlock x:Name="SelectionText" Style="{StaticResource HeaderHint}"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Margin="16,14,16,4">
+
+            <!-- Method -->
+            <TextBlock Text="Split by" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <RadioButton x:Name="LevelsRadio" Content="Levels" Foreground="{StaticResource TextBrush}"
+                         Margin="0,0,0,2" Checked="Method_Changed"/>
+            <TextBlock Text="Tick the levels below. Each one cuts every selected column it passes through."
+                       Style="{StaticResource MethodHint}"/>
+            <RadioButton x:Name="PointsRadio" Content="Points" Foreground="{StaticResource TextBrush}"
+                         Margin="0,0,0,2" Checked="Method_Changed"/>
+            <TextBlock x:Name="PointsHint" Style="{StaticResource MethodHint}"
+                       Text="Next, click points on the columns, then Finish. Each point cuts the column it's on."/>
+            <RadioButton x:Name="PlanesRadio" Content="Reference planes" Foreground="{StaticResource TextBrush}"
+                         Margin="0,0,0,2" Checked="Method_Changed"/>
+            <TextBlock Style="{StaticResource MethodHint}"
+                       Text="Next, pick horizontal or sloped reference planes (in an elevation or section), then Finish. Each one cuts every selected column it passes through."/>
+
+            <!-- Levels -->
+            <StackPanel x:Name="LevelsPanel" Margin="0,4,0,0">
+                <DockPanel Margin="0,0,0,6">
+                    <TextBlock Text="Levels through the selected columns" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="All" Style="{StaticResource SecondaryButton}" Padding="10,2" Margin="0,0,6,0"
+                                Click="SelectAll_Click"/>
+                        <Button Content="None" Style="{StaticResource SecondaryButton}" Padding="10,2"
+                                Click="SelectNone_Click"/>
+                    </StackPanel>
+                </DockPanel>
+                <ListBox x:Name="LevelsList" Style="{StaticResource ItemList}" Height="170">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="2,3">
+                                <TextBlock>
+                                    <Run Text="{Binding Name, Mode=OneWay}"/>
+                                    <Run Text="{Binding Detail, Mode=OneWay}" Foreground="{StaticResource MutedBrush}"/>
+                                </TextBlock>
+                            </CheckBox>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="NoLevelsText" Style="{StaticResource HeaderHint}" Margin="0,4,0,0" TextWrapping="Wrap"
+                           Visibility="Collapsed"
+                           Text="No level passes through the selected columns. Choose Points or Reference planes instead."/>
+            </StackPanel>
+
+            <!-- Gaps -->
+            <TextBlock Text="Gaps at each cut" FontWeight="SemiBold" Margin="0,12,0,6"/>
+            <Grid Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="140"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Above the cut" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                <TextBox x:Name="UpperGapBox" Grid.Column="1" Style="{StaticResource InputBox}" Margin="0,0,0,6"
+                         ToolTip="The upper column's base moves up by this much"/>
+                <TextBlock Grid.Column="2" Text="upper column starts higher" VerticalAlignment="Center"
+                           Margin="10,0,0,6" Foreground="{StaticResource MutedBrush}"/>
+                <TextBlock Grid.Row="1" Text="Below the cut" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBox x:Name="LowerGapBox" Grid.Row="1" Grid.Column="1" Style="{StaticResource InputBox}"
+                         ToolTip="The lower column's top moves down by this much"/>
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="lower column stops lower" VerticalAlignment="Center"
+                           Margin="10,0,0,0" Foreground="{StaticResource MutedBrush}"/>
+            </Grid>
+            <TextBlock x:Name="ErrorText" Foreground="#F38BA8" FontSize="11" Margin="0,4,0,8" TextWrapping="Wrap"
+                       Visibility="Collapsed"/>
+            <TextBlock Text="Lengths in project units, for example 20 mm or 0. Use 0 for a clean cut."
+                       Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,4,0,10"/>
+        </StackPanel>
+
+        <!-- Footer -->
+        <Border Background="{StaticResource HeaderBrush}" Padding="16,10">
+            <DockPanel LastChildFill="False">
+                <Button Content="Cancel" Style="{StaticResource SecondaryButton}" DockPanel.Dock="Right"
+                        IsCancel="True"/>
+                <Button x:Name="AcceptButton" Content="Split" Style="{StaticResource PrimaryButton}" DockPanel.Dock="Right"
+                        Margin="0,0,8,0" IsDefault="True" Click="Accept_Click"/>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</Window>
