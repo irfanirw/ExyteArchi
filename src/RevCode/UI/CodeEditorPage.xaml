@@ -128,11 +128,6 @@
                                   ToolTip="Toggle word wrap in editor"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                    <Button x:Name="PinButton" Content="&#x1F4CC; Pin" 
-                            Style="{StaticResource ToolbarButton}"
-                            Click="PinWindow_Click"
-                            ToolTip="Keep window on top of other windows"
-                            Visibility="Collapsed"/>
                     <TextBlock Text="RevCode" 
                                Foreground="#6C7086" FontSize="12"
                                VerticalAlignment="Center"
