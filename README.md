@@ -22,9 +22,10 @@ ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** r
 | | <img src="src/RevCode/Resources/togglesectionbox16.png" width="16" height="16" alt="Toggle Section Box"> | Toggle Section Box | Switches the active 3D view between its section box and the full model |
 | | <img src="src/RevCode/Resources/zoomselected32.png" width="32" height="32" alt="Zoom Selected to Fit"> | Zoom Selected to Fit | Zooms the active view to the selected elements, including linked elements |
 | **Elements** | <img src="src/RevCode/Resources/culprit32.png" width="32" height="32" alt="Culprit"> | Culprit | Click an element to see who created it, who owns it now and its element ID, in this model or a linked model |
+| | <img src="src/RevCode/Resources/columnssplitter32.png" width="32" height="32" alt="Columns Splitter"> | Columns Splitter | Splits vertical columns by levels, picked points or reference planes, with optional gaps at each cut |
 | **Sheets** | <img src="src/RevCode/Resources/titleblock32.png" width="32" height="32" alt="Assign Titleblock for Sheet Set"> | Assign Titleblock for Sheet Set | Sets a title block type, and optionally its parameters, on many sheets at once |
 
-The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle), a dashed selection box with a magnifying glass for Zoom Selected to Fit, a person under a magnifying glass for Culprit, and a sheet with a title block strip.
+The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle), a dashed selection box with a magnifying glass for Zoom Selected to Fit, a person under a magnifying glass for Culprit, a column cut by a dashed line for Columns Splitter, and a sheet with a title block strip.
 
 ---
 
@@ -58,13 +59,13 @@ The RevCode and gallery icons share one style: a dark editor window in the same 
         ├── Commands/              # Ribbon commands
         ├── Sheets/                # Title block assignment logic
         ├── ViewTools/             # Section Box logic and settings
-        ├── Elements/              # Culprit (worksharing details) logic
+        ├── Elements/              # Culprit and Columns Splitter logic
         ├── Core/                  # ExternalEvent execution handler
         ├── Services/              # Roslyn code compiler
         ├── UI/                    # Editor and scripts gallery
         │   ├── Sheets/            # Sheets windows (pickers, parameter grid, report)
         │   ├── ViewTools/         # Section Box options window
-        │   └── Elements/          # Culprit window
+        │   └── Elements/          # Culprit and Columns Splitter windows
         ├── Resources/             # Ribbon icons (PNG, 32 px for large buttons, 16 px for small)
         └── DefaultScripts/        # Template scripts copied to %APPDATA%\RevCode\Scripts
 ```
@@ -109,7 +110,18 @@ The section box is one step in Undo: **Ctrl+Z** puts the 3D view back as it was,
 
 ### Zoom Selected to Fit
 
-Select one or more elements, then click **Zoom Selected to Fit** (View panel). The active view zooms to fit them, with a little space around. It works in plans, sections, elevations, 3D views and sheets, with annotation, and with elements Tab-selected inside linked models.
+Zooms the active view so the selected elements fill it.
+
+1. Select one element or many: click, Ctrl+click, drag a window, or press Tab to select an element inside a linked model.
+2. Click **Zoom Selected to Fit** (View panel).
+3. The view zooms and centres on everything selected, with a margin of 10% of the selection's size (at least 1 ft) so nothing sits on the edge.
+
+- **Multiple elements:** the zoom fits one box around all of them, even when they are far apart or on different levels.
+- **Host and linked together:** you can mix host elements and Tab-selected linked elements in one selection. Linked elements are placed using the link's position in the host model.
+- **Annotation:** tags, text, dimensions and other annotation are fitted to where they appear in the current view.
+- **Views:** works in plans, sections, elevations, 3D views and sheets. Schedules and browsers aren't supported.
+- **Nothing selected:** you'll see a message asking you to select something first. Views picked in the Project Browser are ignored.
+- **Read-only:** it changes only the zoom, so there's nothing to undo.
 
 ---
 
@@ -133,6 +145,40 @@ Notes:
 - Creator and owner come from worksharing, so they're only recorded in workshared (central) models. In other models the window says so.
 - For linked elements, ownership comes from the copy of the link Revit has loaded. Reload the link to refresh it.
 - You pick by clicking an element's surface or edge, which is how a single click reaches into linked models. Annotation such as tags and text has no surface to click, so it can't be picked.
+
+---
+
+## ✂️ Columns Splitter
+
+On the **ExyteArchi** tab, **Elements** panel. Splits vertical architectural and structural columns into pieces, the way you would by hand with Revit's Split Element tool, but for many columns and cuts at once.
+
+1. Select the columns to split. Other selected elements are ignored. If nothing is selected, Revit asks you to pick columns; click **Finish** when done.
+2. Click **Columns Splitter** and choose how to split:
+   - **Levels**: tick the levels to cut at. The list only shows levels that pass through the selected columns, and how many of them each one cuts. Each ticked level cuts every column it passes through.
+   - **Points**: click points on the columns, then **Finish**. Each point cuts the column it's on, at that height. Use an elevation, section or 3D view (a plan doesn't show heights).
+   - **Reference planes**: pick horizontal or sloped reference planes in an elevation or section, then **Finish**. Each plane cuts every selected column it passes through, at the height where it crosses the column.
+3. Optionally set the **gaps at each cut**, in project units:
+   - **Above the cut**: the upper piece starts this much higher.
+   - **Below the cut**: the lower piece stops this much lower.
+
+   Leave both at 0 for a clean cut. The method and gaps are remembered for next time.
+4. Click **Split** (or **Pick Points** / **Pick Planes**, then pick). The pieces are selected afterwards, and a summary lists any columns that were skipped and why.
+
+How the pieces are set up:
+
+- Each cut uses Revit's own column split, so every piece keeps the column's type, instance parameters (Mark, Comments and so on).
+- At each cut, the new ends are set on the nearest level with an offset. A cut at a level with no gap gives a clean "Level 2, offset 0".
+- The tool doesn't change the column's original base and top.
+- The whole split is one **Undo** (Ctrl+Z).
+
+Columns that are skipped:
+
+- Slanted columns, since only vertical ones can be split.
+- Columns in a group, which Revit won't split in place. Ungroup them or edit the group first.
+- Columns that a cut doesn't pass through, or where the gaps would leave a piece shorter than 10 mm.
+- With **Points**, columns you didn't click are simply left as they are.
+
+Cuts are measured against the column's base and top levels and offsets. On a column attached to a floor or roof, a cut in the part beyond its base or top constraint is ignored.
 
 ---
 
