@@ -21,9 +21,6 @@ ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** r
 | | <img src="src/RevCode/Resources/quicksectionbox16.png" width="16" height="16" alt="Quick Section Box"> | Quick Section Box | Section Box without the options dialog, using the last settings |
 | | <img src="src/RevCode/Resources/togglesectionbox16.png" width="16" height="16" alt="Toggle Section Box"> | Toggle Section Box | Switches the active 3D view between its section box and the full model |
 | | <img src="src/RevCode/Resources/zoomselected32.png" width="32" height="32" alt="Zoom Selected to Fit"> | Zoom Selected to Fit | Zooms the active view to the selected elements, including linked elements |
-| **Elements** | <img src="src/RevCode/Resources/culprit32.png" width="32" height="32" alt="Culprit"> | Culprit | Click an element to see who created it, who owns it now and its element ID, in this model or a linked model |
-| | <img src="src/RevCode/Resources/columnssplitter32.png" width="32" height="32" alt="Columns Splitter"> | Columns Splitter | Splits vertical columns by levels, picked points or reference planes, with optional gaps at each cut |
-| | <img src="src/RevCode/Resources/wallssplitter32.png" width="32" height="32" alt="Walls Splitter"> | Walls Splitter | Splits walls by height at levels, picked points or reference planes, with optional gaps at each cut |
 | | <img src="src/RevCode/Resources/filtermanager32.png" width="32" height="32" alt="Filter Manager"> | Filter Manager ▾ | Pulldown with the eight view filter tools below |
 | | <img src="src/RevCode/Resources/filterselect16.png" width="16" height="16" alt="Select By Filters"> | &nbsp;&nbsp;↳ Select By Filters | Selects the elements that pass chosen filters, in the view or the whole project |
 | | <img src="src/RevCode/Resources/filtercopy16.png" width="16" height="16" alt="Copy Filters"> | &nbsp;&nbsp;↳ Copy Filters | Copies filters and their settings to other views and view templates |
@@ -33,9 +30,12 @@ ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** r
 | | <img src="src/RevCode/Resources/filtertargets16.png" width="16" height="16" alt="Filter Targets"> | &nbsp;&nbsp;↳ Filter Targets | Shows and edits every view that uses a filter |
 | | <img src="src/RevCode/Resources/filterquick16.png" width="16" height="16" alt="Quick Filters"> | &nbsp;&nbsp;↳ Quick Filters | One-rule filter to select, isolate, colour or save |
 | | <img src="src/RevCode/Resources/filterrename16.png" width="16" height="16" alt="Bulk Rename"> | &nbsp;&nbsp;↳ Bulk Rename | Renames many filters with find/replace, prefix and suffix |
+| **Elements** | <img src="src/RevCode/Resources/culprit32.png" width="32" height="32" alt="Culprit"> | Culprit | Click an element to see who created it, who owns it now and its element ID, in this model or a linked model |
+| | <img src="src/RevCode/Resources/columnssplitter32.png" width="32" height="32" alt="Columns Splitter"> | Columns Splitter | Splits vertical columns by levels, picked points or reference planes, with optional gaps at each cut |
+| | <img src="src/RevCode/Resources/wallssplitter32.png" width="32" height="32" alt="Walls Splitter"> | Walls Splitter | Splits walls by height at levels, picked points or reference planes, with optional gaps at each cut |
 | **Sheets** | <img src="src/RevCode/Resources/titleblock32.png" width="32" height="32" alt="Assign Titleblock for Sheet Set"> | Assign Titleblock for Sheet Set | Sets a title block type, and optionally its parameters, on many sheets at once |
 
-The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle), a dashed selection box with a magnifying glass for Zoom Selected to Fit, a person under a magnifying glass for Culprit, a column or a wall cut by a dashed line for Columns Splitter and Walls Splitter, a grey funnel with a blue symbol for each Filter Manager tool, and a sheet with a title block strip.
+The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle), a dashed selection box with a magnifying glass for Zoom Selected to Fit, a grey funnel with a blue symbol for each Filter Manager tool, a person under a magnifying glass for Culprit, a column or a wall cut by a dashed line for Columns Splitter and Walls Splitter, and a sheet with a title block strip.
 
 ---
 
@@ -216,7 +216,7 @@ Walls that are skipped: curtain walls, stacked walls, slanted or tapered walls, 
 
 ## 🧰 Filter Manager
 
-On the **ExyteArchi** tab, **Elements** panel, click the **Filter Manager** arrow to open its eight tools. They work on view filters: both rule-based filters and selection filters.
+On the **ExyteArchi** tab, **View** panel, click the **Filter Manager** arrow to open its eight tools. They work on view filters: both rule-based filters and selection filters.
 
 Two things apply to every tool:
 
