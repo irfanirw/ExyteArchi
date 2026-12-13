@@ -1,5 +1,5 @@
 # ============================================================
-#  RevCode - Remote Installer
+#  ExyteArchi - Remote Installer
 #  Downloads the latest release from GitHub and installs it.
 #  Author: Irfan Irwanuddin
 # ============================================================
@@ -34,9 +34,9 @@ $PackageDir = "RevCode_v1.0.0"
 Write-Host ""
 Write-Host "  ======================================" -ForegroundColor Cyan
 if ($Uninstall) {
-    Write-Host "    RevCode - Remote Uninstaller"         -ForegroundColor Cyan
+    Write-Host "    ExyteArchi - Remote Uninstaller"         -ForegroundColor Cyan
 } else {
-    Write-Host "    RevCode - Remote Installer"           -ForegroundColor Cyan
+    Write-Host "    ExyteArchi - Remote Installer"           -ForegroundColor Cyan
 }
 Write-Host "    github.com/$RepoOwner/$RepoName"      -ForegroundColor Cyan
 Write-Host "  ======================================" -ForegroundColor Cyan

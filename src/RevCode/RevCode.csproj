@@ -11,6 +11,10 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <Company>Irfan Irwanuddin</Company>
     <Authors>Irfan Irwanuddin</Authors>
+    <Product>ExyteArchi</Product>
+    <AssemblyTitle>ExyteArchi</AssemblyTitle>
+    <Description>ExyteArchi tools for Revit</Description>
+    <Copyright>Irfan Irwanuddin</Copyright>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
