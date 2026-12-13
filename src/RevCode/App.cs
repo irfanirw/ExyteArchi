@@ -238,6 +238,45 @@ public class App : IExternalApplication
             LargeImage = LoadEmbeddedImage("RevCode.Resources.zoomselected32.png"),
             Image = LoadEmbeddedImage("RevCode.Resources.zoomselected16.png"),
         });
+
+        // Filter Manager: one pulldown with the view filter tools.
+        if (viewPanel.AddItem(new PulldownButtonData("ExyteArchiFilterManager", "Filter\nManager")
+            {
+                ToolTip = "Tools for view filters: select, copy, find, purge, replace, review, quick filters and bulk rename",
+                LargeImage = LoadEmbeddedImage("RevCode.Resources.filtermanager32.png"),
+                Image = LoadEmbeddedImage("RevCode.Resources.filtermanager16.png"),
+            }) is PulldownButton filterMenu)
+        {
+            (string Name, string Text, string Command, string Icon, string Tip)[] tools =
+            [
+                ("SelectByFilters", "Select By Filters", "SelectByFiltersCommand", "filterselect",
+                    "Select the elements that pass chosen filters, in the active view or the whole project"),
+                ("CopyFilters", "Copy Filters", "CopyFiltersCommand", "filtercopy",
+                    "Copy filters and their overrides from the active view to other views and view templates (append or replace)"),
+                ("FindFilters", "Find Filters", "FindFiltersCommand", "filterfind",
+                    "Click an element to see which of the view's filters affect it, and change their overrides"),
+                ("PurgeFilters", "Purge Filters", "PurgeFiltersCommand", "filterpurge",
+                    "Delete filters that are unused, turned off everywhere, or match no elements"),
+                ("ReplaceFilters", "Replace Filters", "ReplaceFiltersCommand", "filterreplace",
+                    "Swap one filter for another across views and view templates"),
+                ("FilterTargets", "Filter Targets", "FilterTargetsCommand", "filtertargets",
+                    "See every view and view template that uses a filter, and change or remove it there"),
+                ("QuickFilters", "Quick Filters", "QuickFiltersCommand", "filterquick",
+                    "Build a one-rule filter on the fly to select, isolate or colour elements, then save it if you want to keep it"),
+                ("BulkRenameFilters", "Bulk Rename", "BulkRenameFiltersCommand", "filterrename",
+                    "Rename many filters at once with find and replace, prefix and suffix"),
+            ];
+            foreach (var tool in tools)
+            {
+                filterMenu.AddPushButton(new PushButtonData(
+                    "ExyteArchi" + tool.Name, tool.Text, assemblyPath, "RevCode.Commands." + tool.Command)
+                {
+                    ToolTip = tool.Tip,
+                    LargeImage = LoadEmbeddedImage($"RevCode.Resources.{tool.Icon}32.png"),
+                    Image = LoadEmbeddedImage($"RevCode.Resources.{tool.Icon}16.png"),
+                });
+            }
+        }
     }
 
     // ── Elements panel ────────────────────────────────────────────────────────
@@ -287,45 +326,6 @@ public class App : IExternalApplication
             LargeImage = LoadEmbeddedImage("RevCode.Resources.wallssplitter32.png"),
             Image = LoadEmbeddedImage("RevCode.Resources.wallssplitter16.png"),
         });
-
-        // Filter Manager: one pulldown with the view filter tools.
-        if (elementsPanel.AddItem(new PulldownButtonData("ExyteArchiFilterManager", "Filter\nManager")
-            {
-                ToolTip = "Tools for view filters: select, copy, find, purge, replace, review, quick filters and bulk rename",
-                LargeImage = LoadEmbeddedImage("RevCode.Resources.filtermanager32.png"),
-                Image = LoadEmbeddedImage("RevCode.Resources.filtermanager16.png"),
-            }) is PulldownButton filterMenu)
-        {
-            (string Name, string Text, string Command, string Icon, string Tip)[] tools =
-            [
-                ("SelectByFilters", "Select By Filters", "SelectByFiltersCommand", "filterselect",
-                    "Select the elements that pass chosen filters, in the active view or the whole project"),
-                ("CopyFilters", "Copy Filters", "CopyFiltersCommand", "filtercopy",
-                    "Copy filters and their overrides from the active view to other views and view templates (append or replace)"),
-                ("FindFilters", "Find Filters", "FindFiltersCommand", "filterfind",
-                    "Click an element to see which of the view's filters affect it, and change their overrides"),
-                ("PurgeFilters", "Purge Filters", "PurgeFiltersCommand", "filterpurge",
-                    "Delete filters that are unused, turned off everywhere, or match no elements"),
-                ("ReplaceFilters", "Replace Filters", "ReplaceFiltersCommand", "filterreplace",
-                    "Swap one filter for another across views and view templates"),
-                ("FilterTargets", "Filter Targets", "FilterTargetsCommand", "filtertargets",
-                    "See every view and view template that uses a filter, and change or remove it there"),
-                ("QuickFilters", "Quick Filters", "QuickFiltersCommand", "filterquick",
-                    "Build a one-rule filter on the fly to select, isolate or colour elements, then save it if you want to keep it"),
-                ("BulkRenameFilters", "Bulk Rename", "BulkRenameFiltersCommand", "filterrename",
-                    "Rename many filters at once with find and replace, prefix and suffix"),
-            ];
-            foreach (var tool in tools)
-            {
-                filterMenu.AddPushButton(new PushButtonData(
-                    "ExyteArchi" + tool.Name, tool.Text, assemblyPath, "RevCode.Commands." + tool.Command)
-                {
-                    ToolTip = tool.Tip,
-                    LargeImage = LoadEmbeddedImage($"RevCode.Resources.{tool.Icon}32.png"),
-                    Image = LoadEmbeddedImage($"RevCode.Resources.{tool.Icon}16.png"),
-                });
-            }
-        }
     }
 
     // ── Sheets panel ──────────────────────────────────────────────────────────
