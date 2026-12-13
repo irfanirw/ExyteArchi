@@ -52,14 +52,156 @@ The RevCode and gallery icons share one style: a dark editor window in the same 
 
 ## ✨ RevCode Code Editor
 
-- **Built-in C# editor** — write and run Revit API code directly
-- **Immediate execution** — press **F5** to compile and run
-- **Line numbers & output panel** — track your position and see results in real time
-- **Flexible entry points** — use `GeneratedCommand.Execute`, any `Execute(UIApplication)`, or `Run(UIApplication)` method
-- **Template default scripts** — all sample scripts in `%APPDATA%\RevCode\Scripts` are treated as reusable templates
-- **Script gallery** — browse, load, run, and manage saved scripts from the Revit ribbon
-- Runtime C# compilation via **Roslyn** (Microsoft.CodeAnalysis)
-- Thread-safe execution through Revit's `ExternalEvent` mechanism
+RevCode lets you write C# against the Revit API and run it straight away inside Revit: no Visual Studio, no add-in to build, no restart. Scripts you want to keep go into a gallery you can open from the ribbon.
+
+It uses two panels on the **ExyteArchi** tab:
+
+| | Button | Panel | Use it to |
+|:---:|---|---|---|
+| <img src="src/RevCode/Resources/codeeditor32.png" width="24" height="24" alt=""> | **RevCode** | Code Editor | Show or hide the editor pane |
+| | **Scripts dropdown** | RevCode Scripts Gallery | Load a saved script into the editor |
+| <img src="src/RevCode/Resources/newscript16.png" width="16" height="16" alt=""> | **New Script** | RevCode Scripts Gallery | Open the editor with a blank script |
+| <img src="src/RevCode/Resources/reloadscripts16.png" width="16" height="16" alt=""> | **Reload Scripts** | RevCode Scripts Gallery | Pick up scripts added to the scripts folder since Revit started |
+| <img src="src/RevCode/Resources/managegallery16.png" width="16" height="16" alt=""> | **Manage Gallery** | RevCode Scripts Gallery | Search, run, load and delete saved scripts |
+
+### Opening the editor
+
+1. Click **RevCode**. The editor opens as a dockable pane, first as a tab next to the **Properties** palette.
+2. Drag its tab to dock it elsewhere or float it, like any Revit pane. Click **RevCode** again to hide it.
+
+The pane has three parts:
+
+- **Toolbar** across the top (below).
+- **Code area** with C# colouring and line numbers. Tab inserts four spaces.
+- **Output** at the bottom: each run adds a timed line, ✅ with the script's result or ❌ with the error. The status bar shows *Ready*, *Executing…* or the outcome, and the cursor's line and column.
+
+| Button | What it does |
+|---|---|
+| **▶ Run (F5)** | Compile and run the code. **F5** in the code area does the same |
+| **📋 Paste** | Replace everything in the code area with the clipboard text |
+| **⭐ Gallery** | Save the code as a script in the gallery |
+| **Clear Out** | Empty the output |
+| **Clear Code** | Put back the blank template and empty the output |
+| **💾 Save** | Save the code to a `.cs` file anywhere |
+| **📂 Load** | Open a `.cs` file into the code area |
+| **↵ Wrap** | Turn word wrap on or off |
+
+### Writing a script
+
+The blank template is a working script:
+
+```csharp
+using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Text;
+
+public static class GeneratedCommand
+{
+    public static string Execute(UIApplication uiApp)
+    {
+        Document doc = uiApp.ActiveUIDocument.Document;
+
+        // Write your code here
+
+        return "Done.";
+    }
+}
+```
+
+**Entry point.** RevCode runs the first of these it finds:
+
+1. `GeneratedCommand.Execute(UIApplication)`, as in the template.
+2. Any `public static Execute(UIApplication)` method in a public class.
+3. Any `public static Run(UIApplication)` method in a public class.
+
+The method must be `public static` and take a `UIApplication`. A class implementing `IExternalCommand` can't be run, because RevCode has no `ExternalCommandData` to give it; the error shows how to rewrite it in the template's form.
+
+**What you get back.** Whatever the method returns is written to the output, so return a `string` with your results (for example a list built with `StringBuilder`). A method that returns nothing shows *Command executed successfully (no output)*.
+
+**`using` lines.** If your code doesn't start with `using`, RevCode adds these for you:
+
+```csharp
+using Autodesk.Revit.DB;
+using Autodesk.Revit.DB.Architecture;
+using Autodesk.Revit.DB.Structure;
+using Autodesk.Revit.UI;
+using Autodesk.Revit.UI.Selection;
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Text;
+```
+
+If it does start with `using`, nothing is added: list every namespace you need yourself. A common slip is calling LINQ (`.Select`, `.Where`, `.Cast<T>()`) without `using System.Linq;`, which fails with error CS1061.
+
+**Changing the model.** The editor doesn't open a transaction for you. Wrap anything that changes the model in your own:
+
+```csharp
+using (var t = new Transaction(doc, "My change"))
+{
+    t.Start();
+    // change the model here
+    t.Commit();
+}
+```
+
+Each committed transaction is one step in Revit's Undo, under the name you give it.
+
+**References.** Scripts can use the Revit API (`RevitAPI.dll`, `RevitAPIUI.dll`) and the .NET 8 libraries Revit has loaded. Other DLLs, such as NuGet packages, can't be added.
+
+### Running a script
+
+1. Open a project and click **▶ Run** or press **F5**.
+2. The code is compiled in memory and run inside Revit. A progress bar shows while it runs. Only one script runs at a time; pressing Run again meanwhile does nothing.
+3. The output shows the result, or the error:
+   - **Compile errors** list each problem as `(line,column): error CSxxxx: message`. If RevCode added the `using` lines for you, those nine lines and a blank line come first, so subtract 10 from the line number.
+   - **Runtime errors** show the exception type, message and stack trace.
+
+You can work in Revit while the pane is open; the script runs on the model that is active when you click Run.
+
+### Scripts Gallery
+
+Saved scripts are plain `.cs` files in `%APPDATA%\RevCode\Scripts`. The gallery is just that folder, so you can also copy scripts in or out with File Explorer, or share them with colleagues.
+
+**Saving.** Click **⭐ Gallery** in the editor, type a name and click **Save**. The file name is the script's name in the gallery, so use something descriptive, like `Walls_ListByType`.
+
+**From the ribbon:**
+
+- **Scripts dropdown:** pick a script to load it into the editor, newest first. Open the editor with **RevCode** first, so it is there to receive the script.
+- **New Script:** opens the editor with the blank template.
+- **Reload Scripts:** adds scripts saved or copied into the folder since Revit started, and says how many there are. Revit can't take items out of a ribbon dropdown, so deleted or renamed scripts stay listed as *(removed)* until Revit restarts.
+
+**Manage Gallery** opens a window listing every script, newest first, with when it was last changed and its size:
+
+- **Search** by name.
+- **▶ Run** compiles and runs a script without opening it; the status line at the bottom says whether it worked. To see what the script returns, load it and run it in the editor.
+- **✏ Load** puts the script in the editor and shows the pane.
+- **🗑** deletes the script file, after asking. This can't be undone.
+- **New Script**, **Open Folder** (opens `%APPDATA%\RevCode\Scripts` in File Explorer) and **Refresh** are at the top.
+
+### Sample scripts
+
+The installer puts these in the gallery the first time, and RevCode adds any that are missing when Revit starts. Your own copies are never overwritten, so edit them freely; delete one to get the original back next time Revit starts.
+
+| Area | Scripts |
+|---|---|
+| Getting started | `01_Selection_GetSelectedElements`, `02_Basic_GetDocumentInfo`, `03_Views_ListViews`, `04_Selection_SelectByCategory`, `05_Levels_ListLevels`, `06_Parameters_ListElementParameters`, `07_Views_ListSheets`, `08_Document_FindWarnings` |
+| Walls | `10_Walls_CombineTwoStackingWall`, `18_Wall_SplitByIntersectingLevels` |
+| Rooms and areas | `11_Area_ComputeTotalCurtainWallArea`, `12_Room_CUPRoomVentilationTypeAssignment`, `15_Room_ListAllRooms`, `16_Room_CheckGeometry` |
+| Views and links | `13_View_FlipGridBubble`, `14_Link_GetElementIDFromLinkedModel`, `17_View_SectionBoxOnLinkedFileObject`, `21_VisibilityGraphic Batch Setting` |
+| Sheets | `20_Sheets_RevisionOnSheetSet` |
+| Cleanup and audit | `09_Cleanup_DuplicatedIfcParamsArea`, `19_Audit_WhoCreatedThat` |
+
+Read a sample before running it on a real project: some of them change the model.
+
+### How it works
+
+- Code is compiled with **Roslyn** (Microsoft.CodeAnalysis) into a temporary assembly in memory, which is unloaded again after each run.
+- It runs through Revit's `ExternalEvent`, which is the supported way for a pane to call the Revit API safely.
+- RevCode loads its editor (AvalonEdit) and Roslyn only when needed, and reuses Dynamo's copies if Dynamo has already loaded them, so the two add-ins don't clash.
 
 ---
 
@@ -655,8 +797,10 @@ powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-We
 
 | Shortcut | Action |
 |---|---|
-| **F5** | Run code |
-| **Ctrl + C / V / A** | Copy / Paste / Select All |
+| **F5** | Run the code |
+| **Ctrl + Z / Y** | Undo / redo typing |
+| **Ctrl + C / X / V / A** | Copy / cut / paste / select all |
+| **Tab** / **Shift + Tab** | Indent / unindent (four spaces) |
 
 **Assign Titleblock for Sheet Set**
 
