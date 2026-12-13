@@ -1,4 +1,4 @@
-# Combine two stacking walls
+// Combine two stacking walls
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using System;

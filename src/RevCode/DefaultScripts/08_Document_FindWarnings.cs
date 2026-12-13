@@ -1,5 +1,6 @@
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using System.Linq;
 
 public static class GeneratedCommand
 {
@@ -11,7 +12,7 @@ public static class GeneratedCommand
         if (warnings.Count == 0)
             return "No warnings in the document.";
 
-        var lines = warnings.Cast<Warning>()
+        var lines = warnings
             .Take(20)
             .Select(w => w.GetDescriptionText());
 

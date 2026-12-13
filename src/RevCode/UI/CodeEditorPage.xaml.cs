@@ -64,8 +64,11 @@ public static class GeneratedCommand
 
         _uiApp = uiApp;
 
-        // Subscribe to gallery load requests
+        // Subscribe to gallery load requests, and take any script that was
+        // asked for before the editor was created.
         App.ScriptLoadRequested += LoadScriptContent;
+        if (App.TakePendingScript() is { } pending)
+            LoadScriptContent(pending);
 
         // Bind F5 to run
         var runCommand = new RoutedCommand();
@@ -175,11 +178,6 @@ public static class GeneratedCommand
         CodeEditor.Text = DefaultTemplate;
         OutputBox.Text = string.Empty;
         StatusText.Text = "Ready";
-    }
-
-    private void PinWindow_Click(object sender, RoutedEventArgs e)
-    {
-        // No-op: dockable panes are managed by Revit
     }
 
     private void SaveCode_Click(object sender, RoutedEventArgs e)
