@@ -137,11 +137,14 @@ public class CodeCompiler
         }
     }
 
+    /// <summary>
+    /// Adds the default using lines when the code has none of its own. Code
+    /// that lists its own using lines (even after a comment) is left as it is.
+    /// </summary>
     private static string WrapCode(string code)
     {
-        bool hasUsings = code.TrimStart().StartsWith("using ", StringComparison.Ordinal);
-
-        if (hasUsings)
+        var root = CSharpSyntaxTree.ParseText(code).GetCompilationUnitRoot();
+        if (root.Usings.Count > 0)
             return code;
 
         return string.Join("\n", DefaultUsings) + "\n\n" + code;

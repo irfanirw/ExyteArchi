@@ -1,5 +1,6 @@
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using System.Linq;
 
 public static class GeneratedCommand
 {
@@ -11,7 +12,7 @@ public static class GeneratedCommand
         if (selected.Count == 0)
             return "Select an element to inspect its parameters.";
 
-        var first = doc.GetElement(selected[0]);
+        var first = doc.GetElement(selected.First());
         if (first == null)
             return "Selected element not found.";
 

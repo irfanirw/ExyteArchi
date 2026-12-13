@@ -1,5 +1,6 @@
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using System.Linq;
 
 public static class GeneratedCommand
 {
@@ -12,7 +13,7 @@ public static class GeneratedCommand
             .WhereElementIsNotElementType()
             .Cast<Element>()
             .Take(20)
-            .Select(e => e.Id.IntegerValue + " - " + e.Name);
+            .Select(e => e.Id.Value + " - " + e.Name);
 
         return "Sample wall IDs:\n" + string.Join("\n", walls);
     }

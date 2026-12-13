@@ -121,7 +121,7 @@ The method must be `public static` and take a `UIApplication`. A class implement
 
 **What you get back.** Whatever the method returns is written to the output, so return a `string` with your results (for example a list built with `StringBuilder`). A method that returns nothing shows *Command executed successfully (no output)*.
 
-**`using` lines.** If your code doesn't start with `using`, RevCode adds these for you:
+**`using` lines.** If your code has no `using` lines of its own, RevCode adds these for you:
 
 ```csharp
 using Autodesk.Revit.DB;
@@ -135,7 +135,7 @@ using System.Collections.Generic;
 using System.Text;
 ```
 
-If it does start with `using`, nothing is added: list every namespace you need yourself. A common slip is calling LINQ (`.Select`, `.Where`, `.Cast<T>()`) without `using System.Linq;`, which fails with error CS1061.
+If it has any `using` lines (even after a comment at the top), nothing is added: list every namespace you need yourself. A common slip is calling LINQ (`.Select`, `.Where`, `.Cast<T>()`) without `using System.Linq;`, which fails with error CS1061.
 
 **Changing the model.** The editor doesn't open a transaction for you. Wrap anything that changes the model in your own:
 
@@ -170,21 +170,21 @@ Saved scripts are plain `.cs` files in `%APPDATA%\RevCode\Scripts`. The gallery 
 
 **From the ribbon:**
 
-- **Scripts dropdown:** pick a script to load it into the editor, newest first. Open the editor with **RevCode** first, so it is there to receive the script.
+- **Scripts dropdown:** pick a script to load it into the editor; the scripts are listed newest first, and the editor opens if it's hidden.
 - **New Script:** opens the editor with the blank template.
 - **Reload Scripts:** adds scripts saved or copied into the folder since Revit started, and says how many there are. Revit can't take items out of a ribbon dropdown, so deleted or renamed scripts stay listed as *(removed)* until Revit restarts.
 
 **Manage Gallery** opens a window listing every script, newest first, with when it was last changed and its size:
 
 - **Search** by name.
-- **▶ Run** compiles and runs a script without opening it; the status line at the bottom says whether it worked. To see what the script returns, load it and run it in the editor.
+- **▶ Run** closes the gallery and runs the script without opening it in the editor. A dialog then shows what the script returned, or the error. Because the gallery is closed first, scripts that ask you to pick elements in the view work too.
 - **✏ Load** puts the script in the editor and shows the pane.
 - **🗑** deletes the script file, after asking. This can't be undone.
 - **New Script**, **Open Folder** (opens `%APPDATA%\RevCode\Scripts` in File Explorer) and **Refresh** are at the top.
 
 ### Sample scripts
 
-The installer puts these in the gallery the first time, and RevCode adds any that are missing when Revit starts. Your own copies are never overwritten, so edit them freely; delete one to get the original back next time Revit starts.
+The installer puts these in the gallery the first time, and RevCode adds any that are missing when Revit starts. Your own copies are never overwritten, so edit them freely; delete one to get the original back next time Revit starts. When a sample is corrected in a new version, your copy is updated at the next Revit start, but only if you haven't edited it.
 
 | Area | Scripts |
 |---|---|

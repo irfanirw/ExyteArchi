@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Threading;
 
 namespace RevCode.UI;
 
@@ -22,8 +21,6 @@ public partial class ScriptsGalleryWindow : Window
 {
     private readonly UIApplication _uiApp;
     private readonly ObservableCollection<ScriptItem> _allItems = new();
-    private DispatcherTimer? _progressTimer;
-    private double _progressValue;
 
     public ScriptsGalleryWindow(UIApplication uiApp)
     {
@@ -121,6 +118,9 @@ public partial class ScriptsGalleryWindow : Window
         ApplyFilter(SearchBox.Text);
     }
 
+    /// <summary>The script picked with Run; the gallery command runs it once the window has closed.</summary>
+    public string? ScriptToRun { get; private set; }
+
     private void RunScript_Click(object sender, RoutedEventArgs e)
     {
         var path = (sender as Button)?.Tag as string;
@@ -130,33 +130,10 @@ public partial class ScriptsGalleryWindow : Window
             return;
         }
 
-        var handler = App.ExecutionHandler;
-        var externalEvent = App.ExternalEvent;
-        if (handler == null || externalEvent == null)
-        {
-            SetStatus("Error: execution handler not initialized.");
-            return;
-        }
-
-        string code;
-        try { code = File.ReadAllText(path); }
-        catch (Exception ex) { SetStatus($"Could not read file: {ex.Message}"); return; }
-
-        SetStatus($"Running {Path.GetFileNameWithoutExtension(path)}…");
-        StartProgress();
-
-        handler.SetCode(code, (result, success) =>
-        {
-            Dispatcher.Invoke(() =>
-            {
-                StopProgress();
-                SetStatus(success
-                    ? $"✅ {Path.GetFileNameWithoutExtension(path)} completed."
-                    : $"❌ {result}");
-            });
-        });
-
-        externalEvent.Raise();
+        // Revit can't run a script while this dialog is open, so close it and
+        // let the command run the script (scripts may also pick in the view).
+        ScriptToRun = path;
+        Close();
     }
 
     private void LoadScript_Click(object sender, RoutedEventArgs e)
@@ -213,37 +190,10 @@ public partial class ScriptsGalleryWindow : Window
         }
     }
 
-    // ── Progress / status ─────────────────────────────────────────────────────
+    // ── Status ─────────────────────────────────────────────────────
 
     private void SetStatus(string text)
     {
         StatusText.Text = text;
-    }
-
-    private void StartProgress()
-    {
-        _progressValue = 0;
-        RunProgress.Value = 0;
-        RunProgress.Visibility = Visibility.Visible;
-
-        _progressTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(80) };
-        _progressTimer.Tick += (s, e) =>
-        {
-            double inc = _progressValue < 30 ? 3.0 : 0.4;
-            _progressValue = Math.Min(_progressValue + inc, 85);
-            RunProgress.Value = _progressValue;
-        };
-        _progressTimer.Start();
-    }
-
-    private void StopProgress()
-    {
-        _progressTimer?.Stop();
-        _progressTimer = null;
-        RunProgress.Value = 100;
-
-        var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1200) };
-        t.Tick += (s, e) => { t.Stop(); RunProgress.Visibility = Visibility.Collapsed; };
-        t.Start();
     }
 }

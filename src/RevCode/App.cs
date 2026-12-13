@@ -24,8 +24,27 @@ public class App : IExternalApplication
     /// <summary>Raised when the gallery requests a script to be loaded into the editor.</summary>
     internal static event Action<string>? ScriptLoadRequested;
 
-    /// <summary>Load script content into the code editor pane.</summary>
-    internal static void RequestLoadScript(string code) => ScriptLoadRequested?.Invoke(code);
+    /// <summary>A script asked for before the editor existed; the editor takes it when it opens.</summary>
+    private static string? _pendingScript;
+
+    /// <summary>
+    /// Load script content into the code editor pane. If the editor hasn't been
+    /// opened yet this session, the script waits until it is.
+    /// </summary>
+    internal static void RequestLoadScript(string code)
+    {
+        var handlers = ScriptLoadRequested;
+        if (handlers is null) _pendingScript = code;
+        else handlers(code);
+    }
+
+    /// <summary>The script waiting for the editor, if any; cleared once taken.</summary>
+    internal static string? TakePendingScript()
+    {
+        var code = _pendingScript;
+        _pendingScript = null;
+        return code;
+    }
 
     // Register before any Roslyn types are resolved so that the CLR does not
     // load our bundled copies when Dynamo may already have loaded its own.
@@ -95,10 +114,47 @@ public class App : IExternalApplication
 
         foreach (var file in Directory.GetFiles(defaultScriptsDir, "*.cs", SearchOption.TopDirectoryOnly))
         {
-            string target = Path.Combine(ScriptsFolder, Path.GetFileName(file));
-            if (!File.Exists(target))
-                File.Copy(file, target);
+            string name = Path.GetFileName(file);
+            string target = Path.Combine(ScriptsFolder, name);
+            try
+            {
+                if (!File.Exists(target))
+                    File.Copy(file, target);
+                else if (OutdatedDefaultScripts.TryGetValue(name, out var oldHash) && ContentHash(target) == oldHash)
+                    File.Copy(file, target, overwrite: true);   // an untouched copy of an old sample: update it
+            }
+            catch
+            {
+                // A script that can't be copied must not stop Revit from starting.
+            }
         }
+    }
+
+    /// <summary>
+    /// Sample scripts that were fixed after they first shipped, with the content
+    /// hash of the old version. A user's copy is replaced only while it is still
+    /// exactly that old version, so scripts the user has edited are never touched.
+    /// </summary>
+    private static readonly Dictionary<string, string> OutdatedDefaultScripts = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["01_Selection_GetSelectedElements.cs"] = "1d2fbdca2a1cf014566f8be9a79bf72b6e1d267ea286e861acb1e63a395386e3",
+        ["03_Views_ListViews.cs"] = "9869aa122514fe3029b1124ed5d088d5d48d1bbea8813c849220e2b5bc7d6c65",
+        ["04_Selection_SelectByCategory.cs"] = "36dc7c089fa927fb314747bd804ba506040636c23413133cc88393af8619d3fe",
+        ["05_Levels_ListLevels.cs"] = "21e7934be514c29330f037269fd2f6b8bf2a96e568375c368c3ddb3d27c5e6f4",
+        ["06_Parameters_ListElementParameters.cs"] = "fdb465bd5cdba0d669265839e003d18ccc531cd8f5cd9177056a2314614684cd",
+        ["07_Views_ListSheets.cs"] = "8c998cd3699c3a4f4d70294ed252a00384e3dd5e3189cfc7d97e939e11b1fbe9",
+        ["08_Document_FindWarnings.cs"] = "6b965c58e822d54479afd50940138872e94e388ac1ab80d4e9d1b49edd34e755",
+        ["10_Walls_CombineTwoStackingWall.cs"] = "4491e63b0e39775e8d029805bfafd5950dd879f86bdf0f10f7cfd14568212cb5",
+        ["18_Wall_SplitByIntersectingLevels.cs"] = "a5af89d305581bdcd9f0b69f1430193691ddd53f5e3d0d33d9a8f9cf6bac13c3",
+    };
+
+    /// <summary>SHA-256 of a text file, ignoring line endings and a byte-order mark.</summary>
+    private static string ContentHash(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        int start = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF ? 3 : 0;
+        var text = bytes.Skip(start).Where(b => b != (byte)'\r').ToArray();
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(text)).ToLowerInvariant();
     }
 
     public Result OnShutdown(UIControlledApplication application)
@@ -519,6 +575,14 @@ public class App : IExternalApplication
         {
             var code = File.ReadAllText(path);
             RequestLoadScript(code);
+
+            // Show the editor so the script appears straight away.
+            if (e is Autodesk.Revit.UI.Events.RibbonItemEventArgs args && args.Application is { } uiApp)
+            {
+                InitializeEditorPage(uiApp);
+                var pane = uiApp.GetDockablePane(EditorPaneId);
+                if (pane != null && !pane.IsShown()) pane.Show();
+            }
         }
         catch { /* silently ignore read errors */ }
     }
