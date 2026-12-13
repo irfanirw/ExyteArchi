@@ -82,6 +82,28 @@
     <EmbeddedResource Include="Resources\filterquick16.png" />
     <EmbeddedResource Include="Resources\filterrename32.png" />
     <EmbeddedResource Include="Resources\filterrename16.png" />
+    <EmbeddedResource Include="Resources\selectionfilter32.png" />
+    <EmbeddedResource Include="Resources\selectionfilter16.png" />
+    <EmbeddedResource Include="Resources\selfilter32.png" />
+    <EmbeddedResource Include="Resources\selfilter16.png" />
+    <EmbeddedResource Include="Resources\selparams32.png" />
+    <EmbeddedResource Include="Resources\selparams16.png" />
+    <EmbeddedResource Include="Resources\selwarnings32.png" />
+    <EmbeddedResource Include="Resources\selwarnings16.png" />
+    <EmbeddedResource Include="Resources\selexpand32.png" />
+    <EmbeddedResource Include="Resources\selexpand16.png" />
+    <EmbeddedResource Include="Resources\selexpandlast32.png" />
+    <EmbeddedResource Include="Resources\selexpandlast16.png" />
+    <EmbeddedResource Include="Resources\selprefilter32.png" />
+    <EmbeddedResource Include="Resources\selprefilter16.png" />
+    <EmbeddedResource Include="Resources\selsave32.png" />
+    <EmbeddedResource Include="Resources\selsave16.png" />
+    <EmbeddedResource Include="Resources\seladd32.png" />
+    <EmbeddedResource Include="Resources\seladd16.png" />
+    <EmbeddedResource Include="Resources\selremove32.png" />
+    <EmbeddedResource Include="Resources\selremove16.png" />
+    <EmbeddedResource Include="Resources\selrestore32.png" />
+    <EmbeddedResource Include="Resources\selrestore16.png" />
   </ItemGroup>
 
   <!-- Copy .addin manifest and default sample scripts to output -->
