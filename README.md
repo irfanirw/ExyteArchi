@@ -529,18 +529,66 @@ Each model has one saved selection that you can come back to. It survives closin
 
 ---
 
-## 📄 Assign Titleblock for Sheet Set
+## 📄 Sheets Panel
 
-On the **ExyteArchi** tab, **Sheets** panel:
+On the **ExyteArchi** tab, the **Sheets** panel holds the tools for working with sheets.
 
-1. **Select sheets.** Use the dropdown to list all sheets, one print sheet set, or one sheet collection, then check the sheets to update. Sheets already selected in the Project Browser start checked.
-2. **Pick a title block type.** It replaces the title block on each sheet, or is placed at the origin on sheets that have none.
-3. **Optionally set instance parameters.** Choose the parameters, then fill in a grid with one row per sheet. Ctrl+C and Ctrl+V copy and paste ranges to and from Excel. Leave a cell empty to keep the current value, or type `<clear>` to empty a text parameter. Numbers with units use the project's units (for example `10 mm`).
-4. **Review the report.** Each sheet is updated separately, so one failure doesn't stop the rest. The report lists updated sheets and why any others were not. The whole change is a single Undo step.
+| | Button | Use it to |
+|:---:|---|---|
+| <img src="src/RevCode/Resources/titleblock32.png" width="24" height="24" alt=""> | **Assign Titleblock for Sheet Set** | Set a title block type, and optionally its instance parameters, on many sheets at once |
 
-Sheets with more than one title block, and placeholder sheets, are skipped.
+### 🗂️ Assign Titleblock for Sheet Set
 
-> Writable title block parameters that belong to the sheet, such as **Sheet Number** or **Sheet Name**, change the sheet itself. A duplicate sheet number is reported as a failure for that sheet.
+Swaps the title block on a batch of sheets, for example all the sheets in a print set or a sheet collection. It can also fill in title block parameters, one value per sheet, pasted from Excel.
+
+It works in projects, not in the Family Editor. You need at least one sheet and one title block type loaded in the project.
+
+#### Step 1: Select sheets
+
+- The list shows every sheet as *number - name*, sorted so that A2 comes before A10.
+- Sheets you selected in the Project Browser before clicking the button start ticked.
+- Use **Show:** to list only the sheets in one **print sheet set** (from Print ▸ Selected views/sheets) or one **sheet collection**. Each choice shows how many sheets it holds.
+- Type in the search box to find sheets by number or name. **Check All** and **Check None** act on the sheets the list is showing.
+- Click **Next**. Only ticked sheets in the current **Show:** list are used, so pick the list first, then tick.
+
+#### Step 2: Pick a title block type
+
+- The list shows every title block type in the project as *family : type*.
+- Click one and click **Next**, or double-click it.
+- Sheets that already have a title block get it changed to this type, keeping its position. Sheets without one get it placed at the sheet's origin (0,0).
+
+#### Step 3: Instance parameters (optional)
+
+You're asked: **Set instance parameters for individual sheets?**
+
+- **No** (the default): only the title block type changes. Go to step 4.
+- **Yes**: fill in parameter values per sheet:
+  1. Tick the parameters to fill in. The list shows the title block's writable instance parameters (text, whole numbers, numbers with units, Yes/No and element IDs). Each shows its storage type and parameter ID, so two parameters with the same name can be told apart.
+  2. A grid opens with one row per sheet and one column per parameter. Fill it in:
+     - **Leave a cell empty** to keep the sheet's current value.
+     - Type `<clear>` to empty a text parameter.
+     - **Numbers with units** are read in the project's units, as Revit's Properties palette reads them (for example `10 mm`).
+     - **Yes/No** parameters accept `yes`, `no`, `true`, `false`, `1` or `0`.
+     - **Element ID** parameters take the element's ID number.
+  3. Click **Apply**.
+
+**Working with Excel:** select cells in Excel and press **Ctrl+C**, then click the first cell in the grid and press **Ctrl+V**. The range is pasted from that cell down and to the right; it has to fit in the grid. To put one value in many cells, copy one value, select the cells and press **Ctrl+V**. **Ctrl+C** in the grid copies the selected cells back to Excel. The Sheet column is read-only.
+
+> **Tip:** list the sheets in Excel in the same order as the grid (by sheet number), with one column per parameter, such as *Drawn By* or *Revision Status*. Then copy the whole block and paste it into the first cell.
+
+#### Step 4: Review the report
+
+- Each sheet is updated on its own, so one sheet that fails doesn't stop the others.
+- The report lists the **updated** sheets and the ones **not updated**, with the reason for each (for example a value Revit wouldn't accept).
+- **Copy Report** puts the list on the clipboard.
+- The whole run is one step in Undo, so **Ctrl+Z** reverses every sheet at once.
+
+#### What's skipped or reported
+
+- **Placeholder sheets** aren't listed.
+- **Sheets with more than one title block** are reported and left unchanged, since it isn't clear which one to change.
+- **Warnings** Revit raises along the way are dismissed so they don't pop up for every sheet. **Errors** cancel the change on that sheet only, and the report gives Revit's message.
+- **Parameters that belong to the sheet** and show up on the title block, such as **Sheet Number** or **Sheet Name**, change the sheet itself. A duplicate sheet number is reported as a failure for that sheet.
 
 ---
 
