@@ -1,5 +1,5 @@
 # ============================================================
-#  RevCode - Revit 2025 C# Code Editor  |  No-Admin Installer
+#  ExyteArchi - Revit 2025 tools  |  No-Admin Installer
 #  Author: Irfan Irwanuddin
 # ============================================================
 #
@@ -24,7 +24,8 @@ param(
 $ErrorActionPreference = "Stop"
 
 # ---- Configuration ----
-$AppName        = "RevCode"
+$AppName        = "RevCode"      # folder and manifest name (kept so updates replace earlier installs)
+$DisplayName    = "ExyteArchi"   # name shown to the user
 $DllName        = "ExyteArchi"   # the add-in assembly; folder and manifest keep the RevCode name
 $AppVersion     = "1.0.0"
 $RevitVersion   = "2025"
@@ -42,8 +43,8 @@ $VersionPattern = '^v\d+(\.\d+)*_\d{8}-\d{6}$'
 function Write-Banner {
     Write-Host ""
     Write-Host "  ======================================" -ForegroundColor Cyan
-    Write-Host "    $AppName v$AppVersion"                 -ForegroundColor Cyan
-    Write-Host "    C# Code Editor for Revit"                           -ForegroundColor Cyan
+    Write-Host "    $DisplayName v$AppVersion"                 -ForegroundColor Cyan
+    Write-Host "    Tools for Revit"                           -ForegroundColor Cyan
     Write-Host "    Installer for Revit $RevitVersion"    -ForegroundColor Cyan
     Write-Host "  ======================================" -ForegroundColor Cyan
     Write-Host ""
@@ -159,7 +160,7 @@ function Write-RevitNotice {
 # ---- Uninstall ----
 if ($Uninstall) {
     Write-Banner
-    Write-Host "  Uninstalling $AppName..." -ForegroundColor Yellow
+    Write-Host "  Uninstalling $DisplayName..." -ForegroundColor Yellow
     Write-Host ""
 
     $removed = $false
@@ -167,7 +168,7 @@ if ($Uninstall) {
     # Removing the manifest first stops new Revit windows from loading the plugin.
     if (Test-Path -LiteralPath $AddinManifest) {
         Remove-Item -LiteralPath $AddinManifest -Force
-        Write-Host "  [OK] Removed addin manifest (new Revit windows will not load $AppName)" -ForegroundColor Green
+        Write-Host "  [OK] Removed addin manifest (new Revit windows will not load $DisplayName)" -ForegroundColor Green
         $removed = $true
     }
 
@@ -191,12 +192,12 @@ if ($Uninstall) {
 
     Write-Host ""
     if ($removed) {
-        Write-Host "  $AppName has been uninstalled." -ForegroundColor Green
+        Write-Host "  $DisplayName has been uninstalled." -ForegroundColor Green
         if (Test-RevitRunning) {
             Write-Host "  Revit windows that are already open keep it until they are closed." -ForegroundColor Gray
         }
     } else {
-        Write-Host "  $AppName was not installed." -ForegroundColor Yellow
+        Write-Host "  $DisplayName was not installed." -ForegroundColor Yellow
     }
 
     Write-Host ""
@@ -256,7 +257,7 @@ Write-Host "  [OK] Copied plugin files" -ForegroundColor Green
 
 # Step 2: Sign the DLL if code signing cert is available (before Revit can load it)
 $cert = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert -ErrorAction SilentlyContinue |
-    Where-Object { $_.Subject -like "*Irfan Irwanuddin*" } |
+    Where-Object { $_.Subject -like "*Exyte Design Digitalisation Initiatives*" -or $_.Subject -like "*Irfan Irwanuddin*" } |
     Select-Object -First 1
 
 if ($cert) {
@@ -324,10 +325,10 @@ Write-Host "    Installation complete!" -ForegroundColor Green
 Write-Host "  ======================================" -ForegroundColor Green
 Write-Host ""
 if (Test-RevitRunning) {
-    Write-Host "  Open a new Revit $RevitVersion window to use $AppName v$AppVersion." -ForegroundColor White
+    Write-Host "  Open a new Revit $RevitVersion window to use $DisplayName v$AppVersion." -ForegroundColor White
     Write-Host "  Revit windows that were already open keep the version they loaded." -ForegroundColor White
 } else {
-    Write-Host "  Launch Revit $RevitVersion to use $AppName v$AppVersion." -ForegroundColor White
+    Write-Host "  Launch Revit $RevitVersion to use $DisplayName v$AppVersion." -ForegroundColor White
 }
 Write-Host "  The plugin will appear under the 'ExyteArchi' tab." -ForegroundColor White
 Write-Host ""
