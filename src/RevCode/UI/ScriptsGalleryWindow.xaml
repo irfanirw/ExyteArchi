@@ -244,7 +244,7 @@
                                                 Tag="{Binding FilePath}"
                                                 Click="RunScript_Click"
                                                 Margin="0,0,4,0"
-                                                ToolTip="Compile and run this script in Revit"/>
+                                                ToolTip="Close the gallery and run this script in Revit"/>
                                         <Button Content="&#x270F; Load"
                                                 Style="{StaticResource SecondaryButton}"
                                                 Tag="{Binding FilePath}"
@@ -273,16 +273,6 @@
                            Text="Ready"
                            FontSize="11" Foreground="#6C7086"
                            VerticalAlignment="Center"/>
-                <ProgressBar x:Name="RunProgress"
-                             DockPanel.Dock="Right"
-                             Width="120" Height="4"
-                             Minimum="0" Maximum="100"
-                             Background="#313244"
-                             Foreground="#89B4FA"
-                             BorderThickness="0"
-                             Visibility="Collapsed"
-                             VerticalAlignment="Center"
-                             Margin="0,0,0,0"/>
             </DockPanel>
         </Border>
 
