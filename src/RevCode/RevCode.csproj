@@ -62,6 +62,8 @@
     <EmbeddedResource Include="Resources\zoomselected16.png" />
     <EmbeddedResource Include="Resources\columnssplitter32.png" />
     <EmbeddedResource Include="Resources\columnssplitter16.png" />
+    <EmbeddedResource Include="Resources\wallssplitter32.png" />
+    <EmbeddedResource Include="Resources\wallssplitter16.png" />
   </ItemGroup>
 
   <!-- Copy .addin manifest and default sample scripts to output -->
