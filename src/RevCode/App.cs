@@ -259,6 +259,20 @@ public class App : IExternalApplication
             LargeImage = LoadEmbeddedImage("RevCode.Resources.culprit32.png"),
             Image = LoadEmbeddedImage("RevCode.Resources.culprit16.png"),
         });
+
+        elementsPanel.AddItem(new PushButtonData(
+            "ExyteArchiColumnsSplitter",
+            "Columns\nSplitter",
+            assemblyPath,
+            "RevCode.Commands.ColumnsSplitterCommand")
+        {
+            ToolTip = "Split vertical columns by levels, picked points or reference planes",
+            LongDescription = "Works on architectural and structural columns. Select the columns first (or pick them " +
+                              "when asked), choose how to split them, and optionally leave a gap above and below each " +
+                              "cut. Each piece keeps the column's type and parameters.",
+            LargeImage = LoadEmbeddedImage("RevCode.Resources.columnssplitter32.png"),
+            Image = LoadEmbeddedImage("RevCode.Resources.columnssplitter16.png"),
+        });
     }
 
     // ── Sheets panel ──────────────────────────────────────────────────────────
