@@ -24,9 +24,10 @@ ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** r
 | **Elements** | <img src="src/RevCode/Resources/culprit32.png" width="32" height="32" alt="Culprit"> | Culprit | Click an element to see who created it, who owns it now and its element ID, in this model or a linked model |
 | | <img src="src/RevCode/Resources/columnssplitter32.png" width="32" height="32" alt="Columns Splitter"> | Columns Splitter | Splits vertical columns by levels, picked points or reference planes, with optional gaps at each cut |
 | | <img src="src/RevCode/Resources/wallssplitter32.png" width="32" height="32" alt="Walls Splitter"> | Walls Splitter | Splits walls by height at levels, picked points or reference planes, with optional gaps at each cut |
+| | <img src="src/RevCode/Resources/filtermanager32.png" width="32" height="32" alt="Filter Manager"> | Filter Manager ▾ | Pulldown of view filter tools: Select By Filters, Copy Filters, Find Filters, Purge Filters, Replace Filters, Filter Targets, Quick Filters, Bulk Rename |
 | **Sheets** | <img src="src/RevCode/Resources/titleblock32.png" width="32" height="32" alt="Assign Titleblock for Sheet Set"> | Assign Titleblock for Sheet Set | Sets a title block type, and optionally its parameters, on many sheets at once |
 
-The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle), a dashed selection box with a magnifying glass for Zoom Selected to Fit, a person under a magnifying glass for Culprit, a column or a wall cut by a dashed line for Columns Splitter and Walls Splitter, and a sheet with a title block strip.
+The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle), a dashed selection box with a magnifying glass for Zoom Selected to Fit, a person under a magnifying glass for Culprit, a column or a wall cut by a dashed line for Columns Splitter and Walls Splitter, a grey funnel with a blue symbol for each Filter Manager tool, and a sheet with a title block strip.
 
 ---
 
@@ -61,12 +62,14 @@ The RevCode and gallery icons share one style: a dark editor window in the same 
         ├── Sheets/                # Title block assignment logic
         ├── ViewTools/             # Section Box logic and settings
         ├── Elements/              # Culprit, Columns Splitter and Walls Splitter logic
+        ├── Filters/               # Filter Manager helpers and Quick Filters model
         ├── Core/                  # ExternalEvent execution handler
         ├── Services/              # Roslyn code compiler
         ├── UI/                    # Editor and scripts gallery
         │   ├── Sheets/            # Sheets windows (pickers, parameter grid, report)
         │   ├── ViewTools/         # Section Box options window
-        │   └── Elements/          # Culprit and splitter windows
+        │   ├── Elements/          # Culprit and splitter windows
+        │   └── Filters/           # Filter Manager windows
         ├── Resources/             # Ribbon icons (PNG, 32 px for large buttons, 16 px for small)
         └── DefaultScripts/        # Template scripts copied to %APPDATA%\RevCode\Scripts
 ```
@@ -200,6 +203,31 @@ How the pieces are set up:
 - The whole split is one **Undo** (Ctrl+Z).
 
 Walls that are skipped: curtain walls, stacked walls, slanted or tapered walls, walls with an edited profile, walls in a group, and walls where a cut would leave a piece shorter than 10 mm. Cuts are measured against the wall's base and top constraints.
+
+---
+
+## 🧰 Filter Manager
+
+On the **ExyteArchi** tab, **Elements** panel: a **Filter Manager** pulldown with eight tools for view filters (rule-based and selection filters). Every tool that changes the model does it in one step, so one **Undo** (Ctrl+Z) reverses it.
+
+| Tool | What it does |
+|---|---|
+| **Select By Filters** | Tick filters, then choose *in the active view* or *in the whole project*. Every element that passes any ticked filter is selected. |
+| **Copy Filters** | Copies filters from the active view (or its view template, if the template controls filters) to other views and view templates, with their overrides, visibility and on/off state. **Append** adds them and updates any already there; **Replace** removes the targets' other filters first. |
+| **Find Filters** | Click an element (or have one selected) to list the active view's filters that affect it. Turn them on or off, show or hide them, edit or clear their overrides, or remove them from the view. |
+| **Purge Filters** | Lists filters that are not used in any view, turned off everywhere they're used, or match no elements. Unused ones are ticked for you; the ticked filters are deleted after you confirm. |
+| **Replace Filters** | Pick the filter to replace and its replacement, then the views and templates to change. Keep the old filter's settings or start from defaults, and optionally delete the old filter once nothing uses it. |
+| **Filter Targets** | Pick a filter to see every view and view template that uses it, with its on/off state, visibility and overrides in each. Change them, or remove the filter from chosen views, in one place. |
+| **Quick Filters** | Tick categories in the active view and set one rule (parameter, condition, value; the value list shows what's in the view). Then **Select** or **Isolate** the matching elements, **Colour in View**, or **Save as Filter** to keep it. |
+| **Bulk Rename** | Tick filters, then find and replace text and add a prefix or suffix. A preview shows each new name and flags duplicates or names Revit doesn't allow. |
+
+Notes:
+
+- **Views controlled by a view template**: their filters can only be changed through the template. The tools say so, and leave those views out of the lists or show them as locked; change the template instead.
+- **The overrides editor** (Find Filters and Filter Targets) sets projection and cut line colour and weight, surface and cut fill colour (solid fill), surface transparency and halftone. Colours use Revit's own colour picker. Line patterns and background patterns already on a filter are kept.
+- **Quick Filters**: *Colour in View* uses one filter named "Quick Filter (temporary)", which it reuses each time; *Remove Temporary Filter* deletes it. *Isolate* is Revit's temporary isolate; reset it from the view control bar. Rules on Yes/No, text, number and element parameters (such as Level or Type) are supported.
+- **Replace Filters** adds the new filter at the bottom of each view's filter list. If filters overlap, check its position in Visibility/Graphics.
+- **Purge Filters**: "no matching elements" counts elements in the whole project, including ones not shown in any view.
 
 ---
 

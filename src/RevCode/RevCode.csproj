@@ -64,6 +64,24 @@
     <EmbeddedResource Include="Resources\columnssplitter16.png" />
     <EmbeddedResource Include="Resources\wallssplitter32.png" />
     <EmbeddedResource Include="Resources\wallssplitter16.png" />
+    <EmbeddedResource Include="Resources\filtermanager32.png" />
+    <EmbeddedResource Include="Resources\filtermanager16.png" />
+    <EmbeddedResource Include="Resources\filterselect32.png" />
+    <EmbeddedResource Include="Resources\filterselect16.png" />
+    <EmbeddedResource Include="Resources\filtercopy32.png" />
+    <EmbeddedResource Include="Resources\filtercopy16.png" />
+    <EmbeddedResource Include="Resources\filterfind32.png" />
+    <EmbeddedResource Include="Resources\filterfind16.png" />
+    <EmbeddedResource Include="Resources\filterpurge32.png" />
+    <EmbeddedResource Include="Resources\filterpurge16.png" />
+    <EmbeddedResource Include="Resources\filterreplace32.png" />
+    <EmbeddedResource Include="Resources\filterreplace16.png" />
+    <EmbeddedResource Include="Resources\filtertargets32.png" />
+    <EmbeddedResource Include="Resources\filtertargets16.png" />
+    <EmbeddedResource Include="Resources\filterquick32.png" />
+    <EmbeddedResource Include="Resources\filterquick16.png" />
+    <EmbeddedResource Include="Resources\filterrename32.png" />
+    <EmbeddedResource Include="Resources\filterrename16.png" />
   </ItemGroup>
 
   <!-- Copy .addin manifest and default sample scripts to output -->
