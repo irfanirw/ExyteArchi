@@ -1,0 +1,110 @@
+<Window x:Class="RevCode.UI.Filters.QuickFilterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStartupLocation="CenterOwner"
+        Title="Quick Filters"
+        Width="760" Height="560" MinWidth="640" MinHeight="460">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ExyteArchi;component/UI/Sheets/SheetsTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="FieldLabel" TargetType="TextBlock">
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Margin" Value="0,0,0,4"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Window.Style>
+        <StaticResource ResourceKey="SheetsWindow"/>
+    </Window.Style>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Background="{StaticResource HeaderBrush}" Padding="16,12">
+            <StackPanel>
+                <TextBlock Text="Quick Filters" Style="{StaticResource HeaderTitle}"/>
+                <TextBlock x:Name="HintText" Style="{StaticResource HeaderHint}"
+                           Text="Pick categories and a rule, then select, isolate or colour the matching elements in the active view. Save it as a filter to keep it."/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="16,12,16,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="5*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="6*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Categories -->
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Categories in the active view" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="CategorySearch" DockPanel.Dock="Top" Style="{StaticResource InputBox}" Margin="0,0,0,6"
+                         ToolTip="Type to filter the list" TextChanged="CategorySearch_TextChanged"/>
+                <ListBox x:Name="CategoryList" Style="{StaticResource ItemList}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="2,3"
+                                      Checked="Category_Changed" Unchecked="Category_Changed">
+                                <TextBlock>
+                                    <Run Text="{Binding Name, Mode=OneWay}"/>
+                                    <Run Text="{Binding CountText, Mode=OneWay}" Foreground="{StaticResource MutedBrush}"/>
+                                </TextBlock>
+                            </CheckBox>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <!-- Rule and actions -->
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Parameter" Style="{StaticResource FieldLabel}"/>
+                <ComboBox x:Name="ParameterCombo" Foreground="#1E1E2E" Margin="0,0,0,10"
+                          SelectionChanged="ParameterCombo_SelectionChanged"/>
+
+                <TextBlock Text="Condition" Style="{StaticResource FieldLabel}"/>
+                <ComboBox x:Name="OperatorCombo" Foreground="#1E1E2E" Margin="0,0,0,10" DisplayMemberPath="Label"
+                          SelectionChanged="OperatorCombo_SelectionChanged"/>
+
+                <TextBlock Text="Value" Style="{StaticResource FieldLabel}"/>
+                <ComboBox x:Name="ValueCombo" IsEditable="True" Foreground="#1E1E2E" Margin="0,0,0,4"/>
+                <TextBlock x:Name="ValueHint" Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap"
+                           Margin="0,0,0,12"/>
+
+                <TextBlock Text="Colour for Colour in View" Style="{StaticResource FieldLabel}"/>
+                <Button x:Name="ColorButton" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left"
+                        Width="180" Margin="0,0,0,12" Click="Color_Click"/>
+
+                <TextBlock Text="Save as a filter named" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="SaveNameBox" Style="{StaticResource InputBox}" Margin="0,0,0,6"/>
+                <CheckBox x:Name="ApplyCheck" Content="Also add it to the active view" IsChecked="True" Margin="0,0,0,8"/>
+
+                <TextBlock x:Name="ErrorText" Foreground="#F38BA8" FontSize="11" TextWrapping="Wrap" Visibility="Collapsed"/>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="2" Background="{StaticResource HeaderBrush}" Padding="16,10">
+            <DockPanel LastChildFill="False">
+                <Button x:Name="RemoveTempButton" Content="Remove Temporary Filter" Style="{StaticResource SecondaryButton}"
+                        DockPanel.Dock="Left" Click="Action_Click" Tag="RemoveTemporary"
+                        ToolTip="Delete the temporary quick filter that Colour in View creates"/>
+                <Button Content="Close" Style="{StaticResource SecondaryButton}" DockPanel.Dock="Right" IsCancel="True"/>
+                <Button Content="Save as Filter" Style="{StaticResource PrimaryButton}" DockPanel.Dock="Right"
+                        Margin="0,0,8,0" Click="Action_Click" Tag="Save"/>
+                <Button Content="Colour in View" Style="{StaticResource PrimaryButton}" DockPanel.Dock="Right"
+                        Margin="0,0,8,0" Click="Action_Click" Tag="Colour"/>
+                <Button Content="Isolate" Style="{StaticResource PrimaryButton}" DockPanel.Dock="Right"
+                        Margin="0,0,8,0" Click="Action_Click" Tag="Isolate"/>
+                <Button Content="Select" Style="{StaticResource PrimaryButton}" DockPanel.Dock="Right"
+                        Margin="0,0,8,0" IsDefault="True" Click="Action_Click" Tag="Select"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

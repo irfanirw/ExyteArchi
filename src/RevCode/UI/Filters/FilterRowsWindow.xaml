@@ -1,0 +1,83 @@
+<Window x:Class="RevCode.UI.Filters.FilterRowsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStartupLocation="CenterOwner"
+        Width="860" Height="520" MinWidth="620" MinHeight="320">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ExyteArchi;component/UI/Sheets/SheetsTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Window.Style>
+        <StaticResource ResourceKey="SheetsWindow"/>
+    </Window.Style>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Background="{StaticResource HeaderBrush}" Padding="16,12">
+            <StackPanel>
+                <TextBlock x:Name="HeadingText" Style="{StaticResource HeaderTitle}"/>
+                <TextBlock x:Name="HintText" Style="{StaticResource HeaderHint}"/>
+            </StackPanel>
+        </Border>
+
+        <DataGrid x:Name="RowsGrid" Grid.Row="1" Margin="16,12,16,8" Style="{StaticResource ValueGrid}"
+                  AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                  SelectionMode="Extended" SelectionUnit="FullRow" RowHeight="26"
+                  SelectionChanged="RowsGrid_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn x:Name="ViewColumn" Header="View" Binding="{Binding ViewName}" IsReadOnly="True" Width="2*"/>
+                <DataGridTextColumn x:Name="FilterColumn" Header="Filter" Binding="{Binding FilterName}" IsReadOnly="True" Width="2*"/>
+                <DataGridTemplateColumn Header="Enabled" Width="70">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox HorizontalAlignment="Center" IsEnabled="{Binding CanEdit}"
+                                      IsChecked="{Binding IsOn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Visible" Width="62">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox HorizontalAlignment="Center" IsEnabled="{Binding CanEdit}"
+                                      IsChecked="{Binding IsVisible, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Overrides" Binding="{Binding OverridesText}" IsReadOnly="True" Width="3*"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" IsReadOnly="True" Width="2*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="16,0,16,10">
+            <Button x:Name="EditButton" Content="Edit Overrides…" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"
+                    Click="Edit_Click"/>
+            <Button x:Name="ClearButton" Content="Clear Overrides" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"
+                    Click="Clear_Click"/>
+            <Button x:Name="RemoveButton" Content="Remove from View" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"
+                    Click="Remove_Click"/>
+            <Button x:Name="RevertButton" Content="Undo Row Changes" Style="{StaticResource SecondaryButton}"
+                    Click="Revert_Click"/>
+        </StackPanel>
+
+        <Border Grid.Row="3" Background="{StaticResource HeaderBrush}" Padding="16,10">
+            <DockPanel LastChildFill="False">
+                <TextBlock x:Name="CountText" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}"
+                           FontSize="11" DockPanel.Dock="Left"/>
+                <Button Content="Cancel" Style="{StaticResource SecondaryButton}" DockPanel.Dock="Right" IsCancel="True"/>
+                <Button x:Name="ApplyButton" Content="Apply Changes" Style="{StaticResource PrimaryButton}"
+                        DockPanel.Dock="Right" Margin="0,0,8,0" IsDefault="True" Click="Apply_Click"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
