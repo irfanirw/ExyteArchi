@@ -13,24 +13,25 @@ namespace RevCode.Elements;
 /// are then set explicitly: hosted on the nearest level, with an offset that
 /// includes the gap.
 /// </remarks>
-internal static class ColumnSplitter
+internal sealed class ColumnSplitter : ISplitKind
 {
-    /// <summary>Shortest piece allowed, in feet (10 mm).</summary>
-    public const double MinimumPieceLength = 10.0 / 304.8;
+    public static ColumnSplitter Instance { get; } = new();
 
-    /// <summary>Cuts closer than this, in feet, are treated as one (1 mm).</summary>
-    private const double SameCutTolerance = 1.0 / 304.8;
+    public string Title => "Columns Splitter";
+    public string Singular => "column";
+    public string Plural => "columns";
+    public string SettingsFile => "ColumnsSplitter.json";
+    public string TransactionName => "Split Columns";
 
     /// <summary>True for an architectural or structural column instance.</summary>
-    public static bool IsColumn(Element? element)
+    public bool IsCandidate(Element element)
         => element is FamilyInstance { Category: not null } instance
            && instance.Category.BuiltInCategory is BuiltInCategory.OST_Columns or BuiltInCategory.OST_StructuralColumns;
 
-    /// <summary>
-    /// Why the column can't be split, or null when it can.
-    /// </summary>
-    public static string? CannotSplitReason(FamilyInstance column)
+    public string? CannotSplitReason(Element element)
     {
+        if (element is not FamilyInstance column)
+            return "it isn't a column";
         if (column.Location is not LocationPoint)
             return "it's slanted; only vertical columns can be split";
         if (column.GroupId != ElementId.InvalidElementId)
@@ -43,61 +44,24 @@ internal static class ColumnSplitter
     }
 
     /// <summary>
-    /// The column's base and top elevations (internal Z, feet) from its base
-    /// and top level and offsets. An end attached to a floor or roof is still
-    /// read from its level and offset.
+    /// The column's base and top elevations from its base and top level and
+    /// offsets. An end attached to a floor or roof is still read from its
+    /// level and offset.
     /// </summary>
-    public static (double Base, double Top)? GetExtent(FamilyInstance column)
+    public (double Base, double Top)? GetExtent(Element element)
     {
-        var doc = column.Document;
-        var baseLevel = doc.GetElement(column.get_Parameter(BuiltInParameter.FAMILY_BASE_LEVEL_PARAM)?.AsElementId() ?? ElementId.InvalidElementId) as Level;
-        var topLevel = doc.GetElement(column.get_Parameter(BuiltInParameter.FAMILY_TOP_LEVEL_PARAM)?.AsElementId() ?? ElementId.InvalidElementId) as Level;
-        var baseOffset = column.get_Parameter(BuiltInParameter.FAMILY_BASE_LEVEL_OFFSET_PARAM);
-        var topOffset = column.get_Parameter(BuiltInParameter.FAMILY_TOP_LEVEL_OFFSET_PARAM);
-        if (baseLevel is null || topLevel is null || baseOffset is null || topOffset is null)
-            return null;
-
-        double bottom = baseLevel.ProjectElevation + baseOffset.AsDouble();
-        double top = topLevel.ProjectElevation + topOffset.AsDouble();
-        return top > bottom ? (bottom, top) : null;
+        var bottom = SplitMath.LevelPlusOffset(element, BuiltInParameter.FAMILY_BASE_LEVEL_PARAM, BuiltInParameter.FAMILY_BASE_LEVEL_OFFSET_PARAM);
+        var top = SplitMath.LevelPlusOffset(element, BuiltInParameter.FAMILY_TOP_LEVEL_PARAM, BuiltInParameter.FAMILY_TOP_LEVEL_OFFSET_PARAM);
+        return bottom is { } b && top is { } t && t > b ? (b, t) : null;
     }
 
-    /// <summary>
-    /// The cuts that will be made in a column of the given extent: inside it,
-    /// sorted, with near-duplicates merged. Null with a reason when the gaps
-    /// would leave a piece shorter than <see cref="MinimumPieceLength"/>.
-    /// </summary>
-    public static (List<double>? Cuts, string? Problem) PlanCuts(
-        (double Base, double Top) extent, IEnumerable<double> elevations, double upperGap, double lowerGap)
-    {
-        var cuts = new List<double>();
-        foreach (var z in elevations.Where(double.IsFinite).OrderBy(z => z))
-        {
-            if (z <= extent.Base + SameCutTolerance || z >= extent.Top - SameCutTolerance) continue;
-            if (cuts.Count > 0 && z - cuts[^1] < SameCutTolerance) continue;
-            cuts.Add(z);
-        }
-        if (cuts.Count == 0)
-            return (null, "none of the cuts pass through it");
+    public XYZ PlanePoint(Element element) => ((LocationPoint)element.Location).Point;
 
-        double start = extent.Base;
-        for (int i = 0; i <= cuts.Count; i++)
-        {
-            double end = i < cuts.Count ? cuts[i] - lowerGap : extent.Top;
-            if (end - start < MinimumPieceLength)
-                return (null, "a piece would be shorter than 10 mm; space the cuts further apart or reduce the gaps");
-            if (i < cuts.Count) start = cuts[i] + upperGap;
-        }
-        return (cuts, null);
-    }
-
-    /// <summary>
-    /// Splits the column at the planned cuts. Must run inside an open
-    /// transaction. Returns the pieces from bottom to top.
-    /// </summary>
-    public static List<FamilyInstance> Split(
-        FamilyInstance column, IReadOnlyList<double> cuts, double upperGap, double lowerGap, IReadOnlyList<Level> levels)
+    public IReadOnlyList<ElementId> Split(
+        Element element, IReadOnlyList<double> cuts, double upperGap, double lowerGap,
+        IReadOnlyList<Level> levels, List<string> notes)
     {
+        var column = (FamilyInstance)element;
         var doc = column.Document;
         var pieces = new List<FamilyInstance> { column };
 
@@ -116,12 +80,12 @@ internal static class ColumnSplitter
                 }
             }
             if (current is null)
-                throw new InvalidOperationException("A cut fell outside the column after an earlier cut.");
+                throw new InvalidOperationException("a cut fell outside the column after an earlier cut");
 
             double parameter = (z - extent.Base) / (extent.Top - extent.Base);
             var newId = current.Split(parameter);
             if (doc.GetElement(newId) is not FamilyInstance piece)
-                throw new InvalidOperationException("Revit didn't return the new column piece.");
+                throw new InvalidOperationException("Revit didn't return the new column piece");
             pieces.Add(piece);
             doc.Regenerate();
         }
@@ -132,39 +96,14 @@ internal static class ColumnSplitter
         pieces = pieces.OrderBy(p => GetExtent(p)?.Base ?? double.MaxValue).ToList();
         for (int i = 0; i < pieces.Count; i++)
         {
-            if (i > 0) SetEnd(pieces[i], top: false, cuts[i - 1] + upperGap, levels);
-            if (i < cuts.Count) SetEnd(pieces[i], top: true, cuts[i] - lowerGap, levels);
+            if (i > 0)
+                SplitMath.SetLevelAndOffset(pieces[i], BuiltInParameter.FAMILY_BASE_LEVEL_PARAM,
+                    BuiltInParameter.FAMILY_BASE_LEVEL_OFFSET_PARAM, cuts[i - 1] + upperGap, levels, "base");
+            if (i < cuts.Count)
+                SplitMath.SetLevelAndOffset(pieces[i], BuiltInParameter.FAMILY_TOP_LEVEL_PARAM,
+                    BuiltInParameter.FAMILY_TOP_LEVEL_OFFSET_PARAM, cuts[i] - lowerGap, levels, "top");
         }
         doc.Regenerate();
-        return pieces;
-    }
-
-    /// <summary>The level nearest to an elevation (internal Z, feet).</summary>
-    public static Level NearestLevel(double z, IReadOnlyList<Level> levels)
-        => levels.OrderBy(l => Math.Abs(l.ProjectElevation - z)).ThenBy(l => l.ProjectElevation).First();
-
-    /// <summary>Where a non-vertical reference plane crosses the vertical line through a column, or null.</summary>
-    public static double? PlaneElevationAt(ReferencePlane plane, XYZ point)
-    {
-        var p = plane.GetPlane();
-        var n = p.Normal;
-        if (Math.Abs(n.Z) < 1e-3) return null;  // vertical plane: never crosses a vertical column
-        return p.Origin.Z - (n.X * (point.X - p.Origin.X) + n.Y * (point.Y - p.Origin.Y)) / n.Z;
-    }
-
-    /// <summary>True for a reference plane that can cut a vertical column.</summary>
-    public static bool IsCuttingPlane(Element? element)
-        => element is ReferencePlane plane && Math.Abs(plane.GetPlane().Normal.Z) >= 1e-3;
-
-    private static void SetEnd(FamilyInstance column, bool top, double z, IReadOnlyList<Level> levels)
-    {
-        var level = NearestLevel(z, levels);
-        var levelParam = column.get_Parameter(top ? BuiltInParameter.FAMILY_TOP_LEVEL_PARAM : BuiltInParameter.FAMILY_BASE_LEVEL_PARAM);
-        var offsetParam = column.get_Parameter(top ? BuiltInParameter.FAMILY_TOP_LEVEL_OFFSET_PARAM : BuiltInParameter.FAMILY_BASE_LEVEL_OFFSET_PARAM);
-        if (levelParam is null || offsetParam is null || levelParam.IsReadOnly || offsetParam.IsReadOnly)
-            throw new InvalidOperationException($"The column's {(top ? "top" : "base")} level can't be changed.");
-
-        if (levelParam.AsElementId() != level.Id) levelParam.Set(level.Id);
-        offsetParam.Set(z - level.ProjectElevation);
+        return pieces.Select(p => p.Id).ToList();
     }
 }
