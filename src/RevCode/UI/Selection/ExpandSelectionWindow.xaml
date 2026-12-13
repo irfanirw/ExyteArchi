@@ -1,0 +1,81 @@
+<Window x:Class="RevCode.UI.Selection.ExpandSelectionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStartupLocation="CenterOwner"
+        Title="Expand Selection"
+        Width="520" SizeToContent="Height" ResizeMode="NoResize">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ExyteArchi;component/UI/Sheets/SheetsTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="FieldLabel" TargetType="TextBlock">
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Margin" Value="0,0,0,6"/>
+            </Style>
+            <Style TargetType="RadioButton">
+                <Setter Property="Foreground" Value="#CDD6F4"/>
+                <Setter Property="Margin" Value="0,0,16,0"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Window.Style>
+        <StaticResource ResourceKey="SheetsWindow"/>
+    </Window.Style>
+
+    <StackPanel>
+        <Border Background="{StaticResource HeaderBrush}" Padding="16,12">
+            <StackPanel>
+                <TextBlock Text="Expand Selection" Style="{StaticResource HeaderTitle}"/>
+                <TextBlock x:Name="HintText" Style="{StaticResource HeaderHint}"
+                           Text="Add elements related to the selected ones. The choices are remembered for Expand (Last Settings)."/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Margin="16,12,16,8">
+            <TextBlock Text="Find elements that share, or are linked to, the selection by" Style="{StaticResource FieldLabel}"/>
+            <UniformGrid Columns="2" Margin="0,0,0,12">
+                <CheckBox x:Name="SameCategoryBox" Content="Same category" Margin="0,3"/>
+                <CheckBox x:Name="HostBox" Content="Host of elements" Margin="0,3"
+                          ToolTip="The wall, floor, roof, ceiling or face that hosts a door, window, fixture or opening"/>
+                <CheckBox x:Name="SameFamilyBox" Content="Same family" Margin="0,3"/>
+                <CheckBox x:Name="HostedBox" Content="Hosted elements" Margin="0,3"
+                          ToolTip="Doors, windows, openings and other elements hosted by the selected ones"/>
+                <CheckBox x:Name="SameTypeBox" Content="Same type" Margin="0,3"/>
+                <CheckBox x:Name="NestedBox" Content="Nested elements" Margin="0,3"
+                          ToolTip="Shared nested family instances inside the selected family instances"/>
+                <CheckBox x:Name="SameWorksetBox" Content="Same workset" Margin="0,3"
+                          ToolTip="Only in workshared models"/>
+                <CheckBox x:Name="SupercomponentBox" Content="Supercomponent" Margin="0,3"
+                          ToolTip="The family instance a selected nested instance belongs to"/>
+                <CheckBox x:Name="JoinedBox" Content="Joined elements" Margin="0,3"
+                          ToolTip="Elements geometry-joined to the selection, and walls joined at their ends"/>
+                <CheckBox x:Name="DependentBox" Content="Dependent elements" Margin="0,3"
+                          ToolTip="Elements Revit deletes along with the selected ones, such as tags, sketches and hosted elements"/>
+                <CheckBox x:Name="IntersectsBox" Content="Intersecting elements" Margin="0,3"
+                          ToolTip="Elements whose solid geometry overlaps the selection. Can be slow in large models."/>
+            </UniformGrid>
+
+            <TextBlock Text="Look in" Style="{StaticResource FieldLabel}"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <RadioButton x:Name="ViewScope" GroupName="Scope" Content="The active view"/>
+                <RadioButton x:Name="ModelScope" GroupName="Scope" Content="The whole model"/>
+            </StackPanel>
+
+            <TextBlock Text="Then" Style="{StaticResource FieldLabel}"/>
+            <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="AddMode" GroupName="Mode" Content="Add them to the selection"/>
+                <RadioButton x:Name="ReplaceMode" GroupName="Mode" Content="Select only them"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Border Background="{StaticResource HeaderBrush}" Padding="16,10" Margin="0,8,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" IsCancel="True"/>
+                <Button Content="Expand" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Accept_Click"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</Window>
