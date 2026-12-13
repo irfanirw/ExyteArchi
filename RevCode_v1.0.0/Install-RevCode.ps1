@@ -256,7 +256,7 @@ Write-Host "  [OK] Copied plugin files" -ForegroundColor Green
 
 # Step 2: Sign the DLL if code signing cert is available (before Revit can load it)
 $cert = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert -ErrorAction SilentlyContinue |
-    Where-Object { $_.Subject -like "*Irfan Irwanuddin*" } |
+    Where-Object { $_.Subject -like "*Exyte Design Digitalisation Initiatives*" -or $_.Subject -like "*Irfan Irwanuddin*" } |
     Select-Object -First 1
 
 if ($cert) {
