@@ -24,7 +24,15 @@ ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** r
 | **Elements** | <img src="src/RevCode/Resources/culprit32.png" width="32" height="32" alt="Culprit"> | Culprit | Click an element to see who created it, who owns it now and its element ID, in this model or a linked model |
 | | <img src="src/RevCode/Resources/columnssplitter32.png" width="32" height="32" alt="Columns Splitter"> | Columns Splitter | Splits vertical columns by levels, picked points or reference planes, with optional gaps at each cut |
 | | <img src="src/RevCode/Resources/wallssplitter32.png" width="32" height="32" alt="Walls Splitter"> | Walls Splitter | Splits walls by height at levels, picked points or reference planes, with optional gaps at each cut |
-| | <img src="src/RevCode/Resources/filtermanager32.png" width="32" height="32" alt="Filter Manager"> | Filter Manager ▾ | Pulldown of view filter tools: Select By Filters, Copy Filters, Find Filters, Purge Filters, Replace Filters, Filter Targets, Quick Filters, Bulk Rename |
+| | <img src="src/RevCode/Resources/filtermanager32.png" width="32" height="32" alt="Filter Manager"> | Filter Manager ▾ | Pulldown with the eight view filter tools below |
+| | <img src="src/RevCode/Resources/filterselect16.png" width="16" height="16" alt="Select By Filters"> | &nbsp;&nbsp;↳ Select By Filters | Selects the elements that pass chosen filters, in the view or the whole project |
+| | <img src="src/RevCode/Resources/filtercopy16.png" width="16" height="16" alt="Copy Filters"> | &nbsp;&nbsp;↳ Copy Filters | Copies filters and their settings to other views and view templates |
+| | <img src="src/RevCode/Resources/filterfind16.png" width="16" height="16" alt="Find Filters"> | &nbsp;&nbsp;↳ Find Filters | Lists the view's filters that affect an element, and edits them |
+| | <img src="src/RevCode/Resources/filterpurge16.png" width="16" height="16" alt="Purge Filters"> | &nbsp;&nbsp;↳ Purge Filters | Deletes unused, turned-off or empty filters |
+| | <img src="src/RevCode/Resources/filterreplace16.png" width="16" height="16" alt="Replace Filters"> | &nbsp;&nbsp;↳ Replace Filters | Swaps one filter for another across views and templates |
+| | <img src="src/RevCode/Resources/filtertargets16.png" width="16" height="16" alt="Filter Targets"> | &nbsp;&nbsp;↳ Filter Targets | Shows and edits every view that uses a filter |
+| | <img src="src/RevCode/Resources/filterquick16.png" width="16" height="16" alt="Quick Filters"> | &nbsp;&nbsp;↳ Quick Filters | One-rule filter to select, isolate, colour or save |
+| | <img src="src/RevCode/Resources/filterrename16.png" width="16" height="16" alt="Bulk Rename"> | &nbsp;&nbsp;↳ Bulk Rename | Renames many filters with find/replace, prefix and suffix |
 | **Sheets** | <img src="src/RevCode/Resources/titleblock32.png" width="32" height="32" alt="Assign Titleblock for Sheet Set"> | Assign Titleblock for Sheet Set | Sets a title block type, and optionally its parameters, on many sheets at once |
 
 The RevCode and gallery icons share one style: a dark editor window in the same colours as the code editor, with a symbol for each action. The View and Sheets tools use light icons in the style of Revit's own view and sheet tools: a blue section box cube for Section Box (with a lightning bolt for Quick, and a switch for Toggle), a dashed selection box with a magnifying glass for Zoom Selected to Fit, a person under a magnifying glass for Culprit, a column or a wall cut by a dashed line for Columns Splitter and Walls Splitter, a grey funnel with a blue symbol for each Filter Manager tool, and a sheet with a title block strip.
@@ -208,26 +216,132 @@ Walls that are skipped: curtain walls, stacked walls, slanted or tapered walls, 
 
 ## 🧰 Filter Manager
 
-On the **ExyteArchi** tab, **Elements** panel: a **Filter Manager** pulldown with eight tools for view filters (rule-based and selection filters). Every tool that changes the model does it in one step, so one **Undo** (Ctrl+Z) reverses it.
+On the **ExyteArchi** tab, **Elements** panel, click the **Filter Manager** arrow to open its eight tools. They work on view filters: both rule-based filters and selection filters.
 
-| Tool | What it does |
+Two things apply to every tool:
+
+- **One Undo per run.** Each tool that changes the model does it in a single step, so **Ctrl+Z** reverses the whole change.
+- **View templates win.** When a view's filters are controlled by its view template, they can only be changed through the template. The tools leave such views out of their lists, or show them as *Locked*, so change the template instead.
+
+### <img src="src/RevCode/Resources/filterselect32.png" width="24" height="24" alt=""> Select By Filters
+
+Selects every element that passes any of the filters you choose.
+
+1. Click **Select By Filters**.
+2. Tick the filters. Use **Show** to list only the filters in the active view, and the search box to find one by name. Click **Next**.
+3. Choose **In the active view** (only elements visible there) or **In the whole project**.
+4. The elements are selected and a message says how many. Elements selected outside the active view still work with the Properties palette and Modify tools.
+
+### <img src="src/RevCode/Resources/filtercopy32.png" width="24" height="24" alt=""> Copy Filters
+
+Copies filters from the active view to other views and view templates, along with their overrides, visibility and on/off state.
+
+1. Open the view whose filters you want to copy, and click **Copy Filters**. If that view's filters come from its view template, they're copied from the template.
+2. Tick the filters to copy (all are ticked to start). Click **Next**.
+3. Tick the views and view templates to copy them to. Use **Show** to narrow the list to views, templates, or one view type such as Floor Plans. Views controlled by a template aren't listed; copy to the template instead. Click **Next**.
+4. Choose how to copy:
+   - **Append** adds the filters and keeps the views' other filters. A filter that's already there takes the copied settings.
+   - **Replace** removes the views' current filters first, so they end up with exactly the copied ones.
+5. A summary lists any view that couldn't be updated, and why.
+
+### <img src="src/RevCode/Resources/filterfind32.png" width="24" height="24" alt=""> Find Filters
+
+Answers "why does this element look like that?" by listing the active view's filters that affect an element.
+
+1. Select one element, or click **Find Filters** with nothing selected and then click the element.
+2. A window lists each filter that applies to the element, with its **Enabled** and **Visible** state, its overrides, and a status.
+3. Change what you need:
+   - Tick or untick **Enabled** and **Visible**.
+   - **Edit Overrides…** opens the overrides editor for the selected rows (see below).
+   - **Clear Overrides** removes the selected rows' overrides.
+   - **Remove from View** takes the selected filters out of the view.
+   - **Undo Row Changes** puts the selected rows back as they were.
+4. Click **Apply Changes**. Nothing changes in the model until you do.
+
+If no filter affects the element, a message says so and lists the view's filters. When the view's filters come from its template, the window says so, and changes are made to the template.
+
+### <img src="src/RevCode/Resources/filterpurge32.png" width="24" height="24" alt=""> Purge Filters
+
+Finds filters you probably don't need, and deletes the ones you choose.
+
+1. Click **Purge Filters**. Each candidate shows why it's listed:
+   - **Not used in any view**: no view or view template has it.
+   - **Turned off in all the views that use it**: it's applied, but *Enable Filter* is off everywhere.
+   - **No elements match it**: nothing in the whole project passes it, including elements that aren't shown in any view.
+2. Unused filters are ticked for you. Use **Show** to see one group at a time, and tick or untick as needed.
+3. Click **Delete** and confirm. The filters are removed from every view and template that uses them.
+
+If every filter is in use, enabled and matches something, it says there's nothing to purge.
+
+### <img src="src/RevCode/Resources/filterreplace32.png" width="24" height="24" alt=""> Replace Filters
+
+Swaps one filter for another across views and view templates, for example to move a project onto a new standard filter.
+
+1. Click **Replace Filters** and pick the filter to replace. The list shows how many views use each filter.
+2. Pick the filter to put in its place.
+3. Untick any views or templates to leave unchanged (all are ticked to start). Views controlled by a template aren't listed; their template is, if it uses the filter.
+4. Choose:
+   - **Keep the settings**: the new filter takes the old one's overrides, visibility and on/off state.
+   - **Use default settings**: the new filter is added on and visible, with no overrides.
+
+   Tick **Delete the old filter if no view uses it any more** to tidy up as you go.
+5. The new filter is added at the bottom of each view's filter list. If filters overlap, check its position in Visibility/Graphics.
+
+### <img src="src/RevCode/Resources/filtertargets32.png" width="24" height="24" alt=""> Filter Targets
+
+Shows everywhere one filter is used, so you can review or change it in one place.
+
+1. Click **Filter Targets** and pick a filter. The list shows how many views use each one.
+2. A window lists every view and view template that uses it, with its **Enabled** and **Visible** state, overrides and status. Rows for views controlled by a template show *Locked* and the template's name.
+3. Edit the rows the same way as in Find Filters (Enabled, Visible, **Edit Overrides…**, **Clear Overrides**, **Remove from Views**), then click **Apply Changes**.
+
+An unused filter gets a message pointing you to Purge Filters or Copy Filters instead.
+
+### <img src="src/RevCode/Resources/filterquick32.png" width="24" height="24" alt=""> Quick Filters
+
+Builds a one-rule filter on the fly, without opening Revit's Filters dialog.
+
+1. Optionally select some elements first: their categories are ticked for you. Click **Quick Filters**.
+2. Tick one or more **categories** from those shown in the active view (each shows its element count). The search box narrows the list.
+3. Set the **rule**:
+   - **Parameter**: those shared by all the ticked categories. Choose *(No rule)* to match every element of those categories.
+   - **Condition**: for text, *equals*, *contains*, *begins with*, *ends with* and their opposites. For numbers, *equals*, *greater than*, *less than* and so on. Every type also has *has a value* and *has no value*.
+   - **Value**: pick from the values found in the view, or type one. Numbers use project units, for example 3000 or 3000 mm. Yes/No parameters take Yes or No. Element parameters such as Level or Type must be picked from the list.
+4. Choose what to do:
+   - **Select** selects the matching elements in the active view.
+   - **Isolate** temporarily isolates them. Reset it with *Reset Temporary Hide/Isolate* on the view control bar.
+   - **Colour in View** colours them in the active view with the colour on the colour button (click it to change it). This uses one filter named "Quick Filter (temporary)", reused each time.
+   - **Save as Filter** keeps the rule as a real filter with the name you type, and adds it to the active view if **Also add it to the active view** is ticked.
+   - **Remove Temporary Filter** deletes the "Quick Filter (temporary)" filter.
+
+If something's missing, such as a category, a value in the right format, or a unique name, the window says what and stays open.
+
+### <img src="src/RevCode/Resources/filterrename32.png" width="24" height="24" alt=""> Bulk Rename
+
+Renames many filters at once.
+
+1. Click **Bulk Rename**. Every filter in the project is listed.
+2. Tick the filters to rename. **All** and **None** tick or untick the filters shown, and **Show** narrows the list.
+3. Fill in any of the following:
+   - **Find** and **Replace with** (tick **Match case** if needed).
+   - **Prefix** and **Suffix**.
+4. The **New name** column previews each result, and **Status** flags names that would be duplicates or contain characters Revit doesn't allow (`` \ : { } [ ] | ; < > ? ` ~ ``). **Rename** is enabled only when every ticked filter has a usable new name.
+5. Click **Rename**. Names can be swapped between filters, for example renaming A to B and B to A.
+
+### Overrides editor
+
+Used by **Edit Overrides…** in Find Filters and Filter Targets. With several rows selected, it applies the same settings to all of them.
+
+| Setting | Options |
 |---|---|
-| **Select By Filters** | Tick filters, then choose *in the active view* or *in the whole project*. Every element that passes any ticked filter is selected. |
-| **Copy Filters** | Copies filters from the active view (or its view template, if the template controls filters) to other views and view templates, with their overrides, visibility and on/off state. **Append** adds them and updates any already there; **Replace** removes the targets' other filters first. |
-| **Find Filters** | Click an element (or have one selected) to list the active view's filters that affect it. Turn them on or off, show or hide them, edit or clear their overrides, or remove them from the view. |
-| **Purge Filters** | Lists filters that are not used in any view, turned off everywhere they're used, or match no elements. Unused ones are ticked for you; the ticked filters are deleted after you confirm. |
-| **Replace Filters** | Pick the filter to replace and its replacement, then the views and templates to change. Keep the old filter's settings or start from defaults, and optionally delete the old filter once nothing uses it. |
-| **Filter Targets** | Pick a filter to see every view and view template that uses it, with its on/off state, visibility and overrides in each. Change them, or remove the filter from chosen views, in one place. |
-| **Quick Filters** | Tick categories in the active view and set one rule (parameter, condition, value; the value list shows what's in the view). Then **Select** or **Isolate** the matching elements, **Colour in View**, or **Save as Filter** to keep it. |
-| **Bulk Rename** | Tick filters, then find and replace text and add a prefix or suffix. A preview shows each new name and flags duplicates or names Revit doesn't allow. |
+| Projection lines | Colour (Revit's colour picker, or ✕ for no override) and weight 1–16 |
+| Surface pattern | Colour, and *Solid fill* or no pattern override. Picking a colour turns on solid fill. |
+| Cut lines | Colour and weight |
+| Cut pattern | Colour, and *Solid fill* or no pattern override |
+| Surface transparency | 0–100% |
+| Halftone | On or off |
 
-Notes:
-
-- **Views controlled by a view template**: their filters can only be changed through the template. The tools say so, and leave those views out of the lists or show them as locked; change the template instead.
-- **The overrides editor** (Find Filters and Filter Targets) sets projection and cut line colour and weight, surface and cut fill colour (solid fill), surface transparency and halftone. Colours use Revit's own colour picker. Line patterns and background patterns already on a filter are kept.
-- **Quick Filters**: *Colour in View* uses one filter named "Quick Filter (temporary)", which it reuses each time; *Remove Temporary Filter* deletes it. *Isolate* is Revit's temporary isolate; reset it from the view control bar. Rules on Yes/No, text, number and element parameters (such as Level or Type) are supported.
-- **Replace Filters** adds the new filter at the bottom of each view's filter list. If filters overlap, check its position in Visibility/Graphics.
-- **Purge Filters**: "no matching elements" counts elements in the whole project, including ones not shown in any view.
+**Reset All** clears these settings. Line patterns and background patterns already set on a filter are kept; change those in Visibility/Graphics.
 
 ---
 
