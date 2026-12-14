@@ -10,8 +10,8 @@
 #  One-liner usage (Command Prompt / any terminal):
 #    powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/ExyteArchi/main/Install-RevCode-Remote.ps1').Content))"
 #
-#  Revit can stay open while this runs. Open Revit windows keep the version
-#  they loaded; any Revit window opened afterwards loads the new version.
+#  Close Revit first: the installer waits until every Revit window is closed,
+#  then replaces the add-in in its folder.
 #
 #  To uninstall remotely, pass -Uninstall to the scriptblock invocation:
 #    powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/ExyteArchi/main/Install-RevCode-Remote.ps1').Content)) -Uninstall"
@@ -42,8 +42,8 @@ Write-Host "    github.com/$RepoOwner/$RepoName"      -ForegroundColor Cyan
 Write-Host "  ======================================" -ForegroundColor Cyan
 Write-Host ""
 
-# Revit can stay open: the installer stages the new version and Revit
-# windows opened afterwards load it (see the installer for details).
+# The installer asks you to close Revit if it is running (see the installer
+# for details).
 
 # ---- Prepare temp directory ----
 $TempDir = Join-Path $env:TEMP "RevCode_Install_$(Get-Random)"
