@@ -744,7 +744,7 @@ powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-We
 
 > The remote installer downloads this repository's archive, so it only works while the repository is **public**.
 
-No admin rights are needed. You don't need to close Revit to install or update. Revit windows that are already open keep the version they loaded; any Revit window opened afterwards loads the new version.
+No admin rights are needed. **Close Revit before you install or update:** Revit locks the add-in's files while it runs. If Revit is open, the installer asks you to close it and waits; nothing is changed until you do. Start Revit again once the install has finished.
 
 ### Prerequisites (for building from source)
 
@@ -768,12 +768,14 @@ dotnet build src/RevCode/RevCode.sln -c Release
 powershell -ExecutionPolicy Bypass -File Install-RevCode.ps1
 ```
 
-The installer copies the built DLLs into a new versioned folder and points the `.addin` manifest at it:
+The installer always puts the add-in in the same folder and points the `.addin` manifest at it:
 
 ```
-%APPDATA%\Autodesk\Revit\Addins\2025\RevCode.addin                       ← manifest
-%APPDATA%\Autodesk\Revit\Addins\2025\RevCode\v1.0.0_<yyyyMMdd-HHmmss>\   ← plugin files (ExyteArchi.dll and dependencies)
+%APPDATA%\Autodesk\Revit\Addins\2025\RevCode.addin    ← manifest
+%APPDATA%\Autodesk\Revit\Addins\2025\RevCode\        ← plugin files (ExyteArchi.dll and dependencies)
 ```
+
+The new files are first copied to `RevCode.new` next to it and swapped in only when complete, so a failed update leaves the previous install working. Updating also removes the dated `RevCode\v1.0.0_<date>` folders that earlier versions of the installer created.
 
 Default script templates are seeded into `%APPDATA%\RevCode\Scripts\`.
 
@@ -830,6 +832,9 @@ powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-We
 
 - **"Revit refused the view name"**
   Open **Section Box** (not Quick) and choose a different 3D view name. Names can't contain ``\ : { } [ ] | ; < > ? ` ~``.
+
+- **"Revit cannot run the external application" with "Could not load file or assembly … ExyteArchi.dll. The system cannot find the path specified"**
+  The `.addin` manifest points at a folder that no longer exists, usually an old dated `RevCode\v1.0.0_<date>` folder from an earlier installer. Close Revit and run the installer again: it rewrites the manifest to point at `RevCode\ExyteArchi.dll`. If the error comes back after you sign in again, something (such as a roaming profile) is restoring an old copy of `%APPDATA%\Autodesk\Revit\Addins\2025\RevCode.addin`.
 
 - **Remote installer says "Installer not found after extraction"**
   You're running an old copy of the command that points at `irfanirw/RevCode`. The repository is now `irfanirw/ExyteArchi`; use the command under [Quick Install](#-quick-install-remote).
