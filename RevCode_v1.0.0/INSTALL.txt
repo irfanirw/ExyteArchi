@@ -1,6 +1,6 @@
 ============================================================
-  RevCode v1.0.0 - Installation Instructions
-  C# Code Editor for Autodesk Revit 2025
+  ExyteArchi v1.0.0 - Installation Instructions
+  Tools for Autodesk Revit 2025
   Author: Irfan Irwanuddin
 ============================================================
 
@@ -12,9 +12,8 @@ REQUIREMENTS
 
 INSTALLATION
 ------------
-1. Revit can stay open. Sessions that are already open keep their
-   current version; Revit windows opened after the install load the
-   new one.
+1. Close Revit. Revit locks the add-in's files while it runs, so the
+   installer asks you to close it and waits until you have.
 
 2. Right-click "Install-RevCode.ps1" and select "Run with PowerShell".
 
@@ -23,8 +22,7 @@ INSTALLATION
 
 3. Follow the on-screen prompts to confirm installation.
 
-4. Launch Revit 2025 (or open a new Revit window if Revit is already
-   running). RevCode will appear under the "ExyteArchi" tab
+4. Launch Revit 2025. The tools appear under the "ExyteArchi" tab
    in the ribbon.
 
 SILENT INSTALLATION
@@ -32,23 +30,24 @@ SILENT INSTALLATION
 To install without prompts (e.g. for automated deployment):
   powershell -ExecutionPolicy Bypass -File Install-RevCode.ps1 -Silent
 
+With -Silent the installer stops with exit code 1 if Revit is running,
+without changing anything.
+
 UNINSTALLATION
 --------------
-To remove RevCode from Revit:
+To remove ExyteArchi from Revit (close Revit first):
   powershell -ExecutionPolicy Bypass -File Install-RevCode.ps1 -Uninstall
-
-If Revit is open, new Revit windows stop loading RevCode immediately,
-and files still in use are deleted the next time you sign in to Windows.
 
 INSTALL LOCATION
 ----------------
 Files are installed to:
-  %APPDATA%\Autodesk\Revit\Addins\2025\RevCode\v1.0.0_<timestamp>\
+  %APPDATA%\Autodesk\Revit\Addins\2025\RevCode\
   %APPDATA%\Autodesk\Revit\Addins\2025\RevCode.addin
 
-Each install goes into its own versioned folder, so updating never has
-to overwrite files that an open Revit session is using. Older versions
-are removed automatically once no Revit session is using them.
+Every install uses the same folder, so the manifest always points at a
+folder that exists. New files are copied to RevCode.new first and
+swapped in only when complete. Updating also removes the dated
+RevCode\v1.0.0_<date> folders that earlier installers created.
 
 TROUBLESHOOTING
 ---------------
@@ -62,9 +61,9 @@ TROUBLESHOOTING
 - Plugin does not appear in Revit:
   Verify that RevCode.addin exists in:
     %APPDATA%\Autodesk\Revit\Addins\2025\
-  and that the <Assembly> path inside it points to an existing
-  ExyteArchi.dll under:
-    %APPDATA%\Autodesk\Revit\Addins\2025\RevCode\
+  and that the <Assembly> path inside it is:
+    %APPDATA%\Autodesk\Revit\Addins\2025\RevCode\ExyteArchi.dll
+  Running the installer again rewrites the manifest.
 
 PACKAGE CONTENTS
 ----------------
