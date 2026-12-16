@@ -195,7 +195,7 @@ $StagedDll = Join-Path $StagingFolder "$DllName.dll"
 $cert = $null
 try {
     $cert = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert -ErrorAction SilentlyContinue |
-        Where-Object { $_.Subject -like "*Design Digitalisation Initiatives*" -or $_.Subject -like "*Irfan Irwanuddin*" } |
+        Where-Object { $_.Subject -like "*Design Automation Initiatives*" -or $_.Subject -like "*Design Digitalisation Initiatives*" -or $_.Subject -like "*Irfan Irwanuddin*" } |
         Select-Object -First 1
 } catch {
     $cert = $null   # no certificate store available: install unsigned

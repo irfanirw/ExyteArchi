@@ -5,7 +5,7 @@
     <Assembly>RevCode\ExyteArchi.dll</Assembly>
     <FullClassName>RevCode.App</FullClassName>
     <AddInId>B7D4E2A1-C3F5-4A89-9D1E-FA6078234567</AddInId>
-    <VendorId>DesignDigitalisationInitiatives</VendorId>
-    <VendorDescription>Design Digitalisation Initiatives - ExyteArchi tools for Revit</VendorDescription>
+    <VendorId>DesignAutomationInitiatives</VendorId>
+    <VendorDescription>Design Automation Initiatives - ExyteArchi tools for Revit</VendorDescription>
   </AddIn>
 </RevitAddIns>
