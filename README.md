@@ -736,6 +736,65 @@ You're asked: **Set instance parameters for individual sheets?**
 
 ## 🚀 Getting Started
 
+### 🪜 Step-by-step installation (Windows)
+
+No admin rights or developer tools are needed. The whole install takes about two minutes.
+
+**1. Close Revit.** Save your work and close every Revit window. Revit locks the add-in's files while it runs.
+
+**2. Open the Command Prompt.**
+   1. Click **Start** (the Windows button at the bottom left of the screen), or press the <kbd>Windows</kbd> key.
+   2. Type `CMD`.
+   3. Press <kbd>Enter</kbd>. A black **Command Prompt** window opens.
+
+**3. Copy the install command.** Select the whole line below, or click the copy button at its right-hand end:
+
+```powershell
+powershell -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/irfanirw/ExyteArchi/main/Install-RevCode-Remote.ps1').Content))"
+```
+
+**4. Paste it into the Command Prompt.** Right-click inside the Command Prompt window, or press <kbd>Ctrl</kbd>+<kbd>V</kbd>. Check that the command is all on one line, then press <kbd>Enter</kbd>.
+
+**5. Let the installer download the package.** You will see:
+
+```
+  [1/3] Downloading package from GitHub...
+  [OK]  Download complete.
+  [2/3] Extracting package...
+  [OK]  Extraction complete.
+  [3/3] Running installer...
+```
+
+If Revit is still open, the installer says so and waits: close Revit, go back to the Command Prompt and press <kbd>Enter</kbd> (or type `Q` and press <kbd>Enter</kbd> to cancel).
+
+**6. Confirm the install.** When the installer shows the install location and asks `Proceed with installation? (Y/n)`, press <kbd>Enter</kbd> (or type `Y` and press <kbd>Enter</kbd>).
+
+**7. Wait for "Installation complete!".** The installer lists each step with `[OK]`, then shows:
+
+```
+  ======================================
+    Installation complete!
+  ======================================
+
+  Launch Revit 2025 to use ExyteArchi v1.0.0.
+  The plugin will appear under the 'ExyteArchi' tab.
+```
+
+Lines starting with `[--]`, such as `Code signing skipped`, are information only, not errors. Press <kbd>Enter</kbd> to close the installer, then close the Command Prompt window.
+
+**8. Start Revit 2025.** Open Revit as usual.
+
+**9. Allow the add-in to load.** The first time, Revit shows a **Security** message about the ExyteArchi add-in, because it isn't from Autodesk. Click **Always Load**, so Revit doesn't ask again. (**Load Once** works too, but Revit will ask at every start.)
+
+**10. Open a project and find the ExyteArchi tab.** Open or create a project. The **ExyteArchi** tab appears on the ribbon at the top of the Revit window, next to tabs like **Architecture**, **Annotate** and **View**. Click it to see the **Code Editor**, **View**, **Elements** and **Sheets** panels.
+
+**No ExyteArchi tab?**
+- Make sure you started **Revit 2025**: the add-in is for that version only.
+- Make sure you didn't click **Do Not Load** in step 9. If you did, close Revit and run the install command again (steps 2 to 7).
+- If the installer showed `[ERROR]`, read the line under it, fix what it says, then run the command again.
+
+**To update** later, repeat steps 1 to 8: the installer replaces the old version. **To uninstall**, see [Uninstall](#uninstall) below.
+
 ### ⚡ Quick Install (Remote)
 
 ```powershell
