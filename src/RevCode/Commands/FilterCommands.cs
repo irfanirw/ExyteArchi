@@ -50,10 +50,12 @@ internal static class FilterCommandHelper
         {
             MainInstruction = question,
             CommonButtons = TaskDialogCommonButtons.Cancel,
-            DefaultButton = TaskDialogResult.CommandLink1,
         };
         dialog.AddCommandLink(TaskDialogCommandLinkId.CommandLink1, first, firstNote);
         dialog.AddCommandLink(TaskDialogCommandLinkId.CommandLink2, second, secondNote);
+        // Revit checks the default button against the buttons already added,
+        // so it can only be set once the command links exist.
+        dialog.DefaultButton = TaskDialogResult.CommandLink1;
         if (verification is not null) dialog.VerificationText = verification;
         var result = dialog.Show();
         verified = verification is not null && dialog.WasVerificationChecked();
