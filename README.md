@@ -16,7 +16,7 @@ ExyteArchi is a set of **Autodesk Revit 2025** tools on its own **ExyteArchi** r
 | **RevCode Scripts Gallery** | | Scripts dropdown | Loads the chosen saved script into the editor |
 | | <img src="src/RevCode/Resources/newscript16.png" width="16" height="16" alt="New Script"> | New Script | Opens the editor with a blank script |
 | | <img src="src/RevCode/Resources/reloadscripts16.png" width="16" height="16" alt="Reload Scripts"> | Reload Scripts | Refreshes the dropdown from the scripts folder |
-| | <img src="src/RevCode/Resources/managegallery16.png" width="16" height="16" alt="Manage Gallery"> | Manage Gallery | Opens the Scripts Gallery to run, load or delete scripts |
+| | <img src="src/RevCode/Resources/managegallery16.png" width="16" height="16" alt="Manage Gallery"> | Manage Gallery | Opens the Scripts Gallery to run, load or delete scripts, or choose the folder they come from |
 | **View** | <img src="src/RevCode/Resources/sectionbox32.png" width="32" height="32" alt="Section Box"> | Section Box | Opens a 3D view with a section box around the selection, including linked elements |
 | | <img src="src/RevCode/Resources/quicksectionbox16.png" width="16" height="16" alt="Quick Section Box"> | Quick Section Box | Section Box without the options dialog, using the last settings |
 | | <img src="src/RevCode/Resources/togglesectionbox16.png" width="16" height="16" alt="Toggle Section Box"> | Toggle Section Box | Switches the active 3D view between its section box and the full model |
@@ -62,7 +62,7 @@ It uses two panels on the **ExyteArchi** tab:
 | | **Scripts dropdown** | RevCode Scripts Gallery | Load a saved script into the editor |
 | <img src="src/RevCode/Resources/newscript16.png" width="16" height="16" alt=""> | **New Script** | RevCode Scripts Gallery | Open the editor with a blank script |
 | <img src="src/RevCode/Resources/reloadscripts16.png" width="16" height="16" alt=""> | **Reload Scripts** | RevCode Scripts Gallery | Pick up scripts added to the scripts folder since Revit started |
-| <img src="src/RevCode/Resources/managegallery16.png" width="16" height="16" alt=""> | **Manage Gallery** | RevCode Scripts Gallery | Search, run, load and delete saved scripts |
+| <img src="src/RevCode/Resources/managegallery16.png" width="16" height="16" alt=""> | **Manage Gallery** | RevCode Scripts Gallery | Search, run, load and delete saved scripts, and choose the gallery folder |
 
 ### Opening the editor
 
@@ -164,7 +164,14 @@ You can work in Revit while the pane is open; the script runs on the model that 
 
 ### Scripts Gallery
 
-Saved scripts are plain `.cs` files in `%APPDATA%\RevCode\Scripts`. The gallery is just that folder, so you can also copy scripts in or out with File Explorer, or share them with colleagues.
+Saved scripts are plain `.cs` files in one folder: `%APPDATA%\RevCode\Scripts`, unless you choose another. The gallery is just that folder, so you can also copy scripts in or out with File Explorer.
+
+**Choosing the folder.** In **Manage Gallery**, click **Change Folder…** and pick any folder, such as a shared network folder with your team's scripts. The gallery, the ribbon dropdown and **⭐ Gallery** in the editor all use it from then on, and RevCode remembers it for your Windows user (in `%APPDATA%\RevCode\Gallery.json`). **Use Default** goes back to your own folder.
+
+- Only `.cs` files directly in the folder are listed, not those in subfolders.
+- Changing the folder doesn't move or copy any scripts. The samples stay in the default folder.
+- If the folder can't be opened, for example because the network drive is disconnected, the gallery says so and keeps your choice. Reconnect, then click **Refresh** in the gallery and **Reload Scripts** on the ribbon.
+- Scripts run with full access to your model and your PC, so only use a folder whose editors you trust.
 
 **Saving.** Click **⭐ Gallery** in the editor, type a name and click **Save**. The file name is the script's name in the gallery, so use something descriptive, like `Walls_ListByType`.
 
@@ -172,19 +179,19 @@ Saved scripts are plain `.cs` files in `%APPDATA%\RevCode\Scripts`. The gallery 
 
 - **Scripts dropdown:** pick a script to load it into the editor; the scripts are listed newest first, and the editor opens if it's hidden.
 - **New Script:** opens the editor with the blank template.
-- **Reload Scripts:** adds scripts saved or copied into the folder since Revit started, and says how many there are. Revit can't take items out of a ribbon dropdown, so deleted or renamed scripts stay listed as *(removed)* until Revit restarts.
+- **Reload Scripts:** adds scripts saved or copied into the folder since Revit started, and says how many there are. Revit can't take items out of a ribbon dropdown, so scripts that are no longer in the gallery may stay listed as *(removed)* or *(other folder)* until Revit restarts.
 
 **Manage Gallery** opens a window listing every script, newest first, with when it was last changed and its size:
 
 - **Search** by name.
 - **▶ Run** closes the gallery and runs the script without opening it in the editor. A dialog then shows what the script returned, or the error. Because the gallery is closed first, scripts that ask you to pick elements in the view work too.
 - **✏ Load** puts the script in the editor and shows the pane.
-- **🗑** deletes the script file, after asking. This can't be undone.
-- **New Script**, **Open Folder** (opens `%APPDATA%\RevCode\Scripts` in File Explorer) and **Refresh** are at the top.
+- **🗑** deletes the script file, after asking. This can't be undone, and in a shared folder it deletes the script for everyone.
+- **New Script**, **Open Folder** (opens the gallery folder in File Explorer) and **Refresh** are at the top.
 
 ### Sample scripts
 
-The installer puts these in the gallery the first time, and RevCode adds any that are missing when Revit starts. Your own copies are never overwritten, so edit them freely; delete one to get the original back next time Revit starts. When a sample is corrected in a new version, your copy is updated at the next Revit start, but only if you haven't edited it.
+The installer puts these in the default gallery folder the first time, and RevCode adds any that are missing when Revit starts. Your own copies are never overwritten, so edit them freely; delete one to get the original back next time Revit starts. When a sample is corrected in a new version, your copy is updated at the next Revit start, but only if you haven't edited it.
 
 | Area | Scripts |
 |---|---|

@@ -12,12 +12,16 @@ public class ReloadScriptsCommand : IExternalCommand
     {
         try
         {
-            int count = App.ReloadScripts();
+            var listing = App.ReloadScripts();
+            int count = listing.Files.Length;
+            var folder = App.Gallery.Current;
 
             TaskDialog.Show("RevCode — Scripts Gallery",
-                count == 0
-                    ? "No scripts found in the scripts folder.\n\nUse '⭐ Gallery' in the code editor to save a script."
-                    : $"{count} script{(count == 1 ? "" : "s")} loaded.");
+                !listing.Reachable
+                    ? $"The gallery folder can't be opened:\n{folder}\n\nCheck the network connection, or choose another folder in Manage Gallery."
+                : count == 0
+                    ? $"No scripts found in:\n{folder}\n\nUse '⭐ Gallery' in the code editor to save a script."
+                    : $"{count} script{(count == 1 ? "" : "s")} loaded from:\n{folder}");
 
             return Result.Succeeded;
         }
