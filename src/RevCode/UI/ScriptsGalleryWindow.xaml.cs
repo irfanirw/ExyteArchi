@@ -1,4 +1,5 @@
 using Autodesk.Revit.UI;
+using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
@@ -35,14 +36,8 @@ public partial class ScriptsGalleryWindow : Window
     {
         _allItems.Clear();
 
-        if (!Directory.Exists(App.ScriptsFolder))
-        {
-            Directory.CreateDirectory(App.ScriptsFolder);
-        }
-
-        var files = Directory.GetFiles(App.ScriptsFolder, "*.cs", SearchOption.TopDirectoryOnly)
-                             .OrderByDescending(f => File.GetLastWriteTime(f))
-                             .ToArray();
+        var listing = App.Gallery.List();
+        var files = listing.Files;
 
         foreach (var path in files)
         {
@@ -54,6 +49,11 @@ public partial class ScriptsGalleryWindow : Window
                 FilePath = path
             });
         }
+
+        EmptyTitle.Text = listing.Reachable ? "No scripts in this folder yet" : "This folder can't be opened";
+        EmptyHint.Text = listing.Reachable
+            ? "Click ⭐ Gallery in the code editor to save a script here."
+            : "Check the network connection and click Refresh, or choose another folder.";
 
         ApplyFilter(SearchBox.Text);
         UpdateHeader();
@@ -73,6 +73,9 @@ public partial class ScriptsGalleryWindow : Window
     private void UpdateHeader()
     {
         ScriptCountText.Text = _allItems.Count == 1 ? "1 script" : $"{_allItems.Count} scripts";
+        FolderText.Text = App.Gallery.Current;
+        FolderText.ToolTip = App.Gallery.Current;
+        DefaultFolderButton.Visibility = App.Gallery.IsDefault ? Visibility.Collapsed : Visibility.Visible;
     }
 
     // ── Button handlers ───────────────────────────────────────────────────────
@@ -96,15 +99,49 @@ public partial class ScriptsGalleryWindow : Window
 
     private void OpenFolder_Click(object sender, RoutedEventArgs e)
     {
+        if (!App.Gallery.List().Reachable)
+        {
+            SetStatus("The gallery folder can't be opened.");
+            return;
+        }
+
         try
         {
-            Directory.CreateDirectory(App.ScriptsFolder);
-            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{App.ScriptsFolder}\"") { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{App.Gallery.Current}\"") { UseShellExecute = true });
         }
         catch (Exception ex)
         {
             SetStatus($"Could not open folder: {ex.Message}");
         }
+    }
+
+    private void ChangeFolder_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog { Title = "Choose the folder to load gallery scripts from" };
+        if (App.Gallery.List().Reachable) dialog.InitialDirectory = App.Gallery.Current;
+        if (dialog.ShowDialog(this) == true) SwitchFolder(dialog.FolderName);
+    }
+
+    private void DefaultFolder_Click(object sender, RoutedEventArgs e) => SwitchFolder(App.Gallery.Default);
+
+    private void SwitchFolder(string folder)
+    {
+        try
+        {
+            App.Gallery.Change(folder);
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Could not change the folder: {ex.Message}");
+            return;
+        }
+
+        SearchBox.Clear();
+        LoadScripts();
+        SetStatus("Gallery folder changed.");
+
+        try { App.ReloadScripts(); }   // the ribbon dropdown follows the gallery
+        catch (Exception ex) { SetStatus($"Gallery folder changed, but the ribbon list wasn't updated: {ex.Message}"); }
     }
 
     private void Refresh_Click(object sender, RoutedEventArgs e)
@@ -171,7 +208,8 @@ public partial class ScriptsGalleryWindow : Window
 
         var name = Path.GetFileNameWithoutExtension(path);
         var result = MessageBox.Show(
-            $"Delete \"{name}\" from the gallery?\nThis cannot be undone.",
+            $"Delete \"{name}\" from the gallery?\nThis cannot be undone." +
+            (App.Gallery.IsDefault ? "" : $"\n\nThe file is deleted from this folder, for everyone who uses it:\n{App.Gallery.Current}"),
             "Delete Script",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);

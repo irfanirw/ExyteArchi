@@ -165,8 +165,31 @@
             </DockPanel>
         </Border>
 
-        <!-- ── Search bar ── -->
+        <!-- ── Gallery folder + search bar ── -->
         <Border Grid.Row="1" Background="#1E1E2E" Padding="16,8">
+            <StackPanel>
+            <DockPanel Margin="0,0,0,8">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="DefaultFolderButton"
+                            Content="Use Default"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="DefaultFolder_Click"
+                            ToolTip="Go back to your own scripts folder, with the samples"
+                            Margin="8,0,0,0"/>
+                    <Button Content="Change Folder…"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="ChangeFolder_Click"
+                            ToolTip="Choose the folder the gallery loads its scripts from"
+                            Margin="6,0,0,0"/>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Left" Text="Folder: "
+                           FontSize="11" Foreground="#A6ADC8"
+                           VerticalAlignment="Center"/>
+                <TextBlock x:Name="FolderText"
+                           FontSize="11" Foreground="#CDD6F4"
+                           TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center"/>
+            </DockPanel>
             <TextBox x:Name="SearchBox"
                      Style="{StaticResource SearchBox}"
                      Tag="Search scripts..."
@@ -175,6 +198,7 @@
                     <Style TargetType="TextBox" BasedOn="{StaticResource SearchBox}"/>
                 </TextBox.Resources>
             </TextBox>
+            </StackPanel>
         </Border>
 
         <!-- ── Script list ── -->
@@ -190,11 +214,11 @@
                     <StackPanel HorizontalAlignment="Center">
                         <TextBlock Text="&#x1F4C4;" FontSize="40"
                                    HorizontalAlignment="Center"/>
-                        <TextBlock Text="No scripts saved yet"
+                        <TextBlock x:Name="EmptyTitle"
                                    FontSize="14" Foreground="#585B70"
                                    HorizontalAlignment="Center"
                                    Margin="0,8,0,4"/>
-                        <TextBlock Text="Use &#x22;Save to Gallery&#x22; in the code editor to save a script here."
+                        <TextBlock x:Name="EmptyHint"
                                    FontSize="11" Foreground="#45475A"
                                    HorizontalAlignment="Center"
                                    TextAlignment="Center"/>

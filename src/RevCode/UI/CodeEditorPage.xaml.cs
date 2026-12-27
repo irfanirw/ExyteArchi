@@ -206,20 +206,36 @@ public static class GeneratedCommand
             return;
         }
 
+        var folder = App.Gallery.Current;
+        if (!App.Gallery.List().Reachable)
+        {
+            StatusText.Text = $"The gallery folder can't be opened: {folder}";
+            return;
+        }
+
         var dialog = new SaveFileDialog
         {
             Title = "Save to Gallery",
             Filter = "C# Script (*.cs)|*.cs",
             DefaultExt = ".cs",
-            InitialDirectory = App.ScriptsFolder,
+            InitialDirectory = folder,
             FileName = "MyScript"
         };
 
         if (dialog.ShowDialog() == true)
         {
-            Directory.CreateDirectory(App.ScriptsFolder);
-            File.WriteAllText(dialog.FileName, code);
-            StatusText.Text = $"Saved to gallery: {Path.GetFileNameWithoutExtension(dialog.FileName)}";
+            try
+            {
+                File.WriteAllText(dialog.FileName, code);
+                StatusText.Text = App.Gallery.Contains(dialog.FileName)
+                    ? $"Saved to gallery: {Path.GetFileNameWithoutExtension(dialog.FileName)}"
+                    : $"Saved outside the gallery folder: {dialog.FileName}";
+            }
+            catch (Exception ex)
+            {
+                // A shared gallery folder may be read-only for this user.
+                StatusText.Text = $"Could not save: {ex.Message}";
+            }
         }
     }
 

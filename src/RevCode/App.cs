@@ -16,10 +16,9 @@ public class App : IExternalApplication
     internal static ExternalEvent? ExternalEvent { get; private set; }
     internal static CodeExecutionHandler? ExecutionHandler { get; private set; }
 
-    /// <summary>Folder where gallery scripts (.cs files) are stored.</summary>
-    internal static string ScriptsFolder { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                     "RevCode", "Scripts");
+    /// <summary>The folder the gallery scripts (.cs files) are read from; the user can change it.</summary>
+    internal static Services.GalleryFolder Gallery { get; } =
+        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RevCode"));
 
     /// <summary>Raised when the gallery requests a script to be loaded into the editor.</summary>
     internal static event Action<string>? ScriptLoadRequested;
@@ -104,9 +103,13 @@ public class App : IExternalApplication
         _lazyProvider?.SetUiApp(uiApp);
     }
 
+    /// <summary>
+    /// Puts the samples in the user's own folder. A folder the user chose may be
+    /// shared with colleagues, so nothing is ever copied there.
+    /// </summary>
     private static void EnsureDefaultScripts()
     {
-        Directory.CreateDirectory(ScriptsFolder);
+        Directory.CreateDirectory(Gallery.Default);
 
         string assemblyDir = Path.GetDirectoryName(typeof(App).Assembly.Location)!;
         string defaultScriptsDir = Path.Combine(assemblyDir, "DefaultScripts");
@@ -115,7 +118,7 @@ public class App : IExternalApplication
         foreach (var file in Directory.GetFiles(defaultScriptsDir, "*.cs", SearchOption.TopDirectoryOnly))
         {
             string name = Path.GetFileName(file);
-            string target = Path.Combine(ScriptsFolder, name);
+            string target = Path.Combine(Gallery.Default, name);
             try
             {
                 if (!File.Exists(target))
@@ -492,25 +495,22 @@ public class App : IExternalApplication
             new PushButtonData("RevCodeGalleryReload", "Reload Scripts", assemblyPath,
                                "RevCode.Commands.ReloadScriptsCommand")
             {
-                ToolTip = "Refresh the dropdown with the latest scripts from the scripts folder",
+                ToolTip = "Refresh the dropdown with the latest scripts from the gallery folder",
                 Image = LoadEmbeddedImage("RevCode.Resources.reloadscripts16.png"),
             },
             new PushButtonData("RevCodeGalleryManage", "Manage Gallery", assemblyPath,
                                "RevCode.Commands.ShowScriptsGalleryCommand")
             {
-                ToolTip = "Open Scripts Gallery to run, load, or delete saved scripts",
+                ToolTip = "Open Scripts Gallery to run, load, or delete saved scripts, or to choose the folder they come from",
                 Image = LoadEmbeddedImage("RevCode.Resources.managegallery16.png"),
             });
     }
 
-    /// <summary>Populates (or refreshes) the ComboBox from the scripts folder.</summary>
-    internal static void PopulateScriptsCombo(ComboBox combo)
+    /// <summary>Populates (or refreshes) the ComboBox from the gallery folder.</summary>
+    internal static Services.GalleryListing PopulateScriptsCombo(ComboBox combo)
     {
-        var scripts = Directory.Exists(ScriptsFolder)
-            ? Directory.GetFiles(ScriptsFolder, "*.cs", SearchOption.TopDirectoryOnly)
-                       .OrderByDescending(f => File.GetLastWriteTime(f))
-                       .ToArray()
-            : Array.Empty<string>();
+        var listing = Gallery.List();
+        var scripts = listing.Files;
 
         // Update slot map
         for (int i = 0; i < ScriptSlots.Length; i++)
@@ -520,15 +520,20 @@ public class App : IExternalApplication
         var existingNames = new HashSet<string>(
             combo.GetItems().Select(m => m.Name), StringComparer.Ordinal);
 
-        // Refresh ItemText for existing members; mark deleted ones
+        // Revit can't take members out of a ComboBox, so ones that aren't in the
+        // gallery any more are hidden, and labelled in case Revit still shows them.
+        var live = new HashSet<string>(scripts, StringComparer.OrdinalIgnoreCase);
         foreach (var member in combo.GetItems())
         {
-            if (_comboMemberPaths.TryGetValue(member.Name, out var p))
-            {
-                member.ItemText = File.Exists(p)
-                    ? Path.GetFileNameWithoutExtension(p)
-                    : $"(removed) {member.ItemText}";
-            }
+            if (!_comboMemberPaths.TryGetValue(member.Name, out var p)) continue;
+            var label = Path.GetFileNameWithoutExtension(p);
+            bool isLive = live.Contains(p);
+            member.ItemText = isLive ? label
+                : !Gallery.Contains(p) ? $"(other folder) {label}"
+                : listing.Reachable ? $"(removed) {label}"
+                : $"(unavailable) {label}";
+            try { member.Visible = isLive; }
+            catch { /* the label still says why it's there */ }
         }
 
         // Add newly discovered scripts that don't yet have a member
@@ -551,17 +556,13 @@ public class App : IExternalApplication
             }
             catch { /* ignore, already added */ }
         }
+
+        return listing;
     }
 
-    /// <summary>Reloads the scripts ComboBox from the scripts folder (called by ReloadScriptsCommand).</summary>
-    internal static int ReloadScripts()
-    {
-        if (ScriptsComboBox is not null)
-            PopulateScriptsCombo(ScriptsComboBox);
-
-        // Count live scripts (paths that still exist on disk)
-        return _comboMemberPaths.Values.Count(File.Exists);
-    }
+    /// <summary>Reloads the scripts ComboBox from the gallery folder and returns what was found.</summary>
+    internal static Services.GalleryListing ReloadScripts()
+        => ScriptsComboBox is not null ? PopulateScriptsCombo(ScriptsComboBox) : Gallery.List();
 
     /// <summary>Fired when the user selects an item in the scripts ComboBox.</summary>
     private static void OnScriptSelected(object? sender, EventArgs e)
